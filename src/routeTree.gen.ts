@@ -8,119 +8,143 @@
 // You should NOT make any changes in this file as it will be overwritten.
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
-import { Route as rootRouteImport } from "./routes/__root"
-import { Route as IndexRouteImport } from "./routes/index"
-import { Route as ProjectsRouteImport } from "./routes/projects"
-import { Route as ResumeRouteImport } from "./routes/resume"
-import { Route as WorkRouteImport } from "./routes/work"
-import { Route as BlogIndexRouteImport } from "./routes/blog/index"
-import { Route as BlogSlugRouteImport } from "./routes/blog/$slug"
-import { Route as TravelIndexRouteImport } from "./routes/travel/index"
-import { Route as TravelSlugRouteImport } from "./routes/travel/$slug"
+import { Route as rootRouteImport } from './routes/__root'
+import { Route as IndexRouteImport } from './routes/index'
+import { Route as ProjectsRouteImport } from './routes/projects'
+import { Route as ResumeRouteImport } from './routes/resume'
+import { Route as WorkRouteImport } from './routes/work'
+import { Route as BlogIndexRouteImport } from './routes/blog/index'
+import { Route as BlogSlugRouteImport } from './routes/blog/$slug'
+import { Route as DsaIndexRouteImport } from './routes/dsa/index'
+import { Route as DsaWeekRouteImport } from './routes/dsa/$week'
+import { Route as TravelIndexRouteImport } from './routes/travel/index'
+import { Route as TravelSlugRouteImport } from './routes/travel/$slug'
 
 const IndexRoute = IndexRouteImport.update({
-  id: "/",
-  path: "/",
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProjectsRoute = ProjectsRouteImport.update({
-  id: "/projects",
-  path: "/projects",
+  id: '/projects',
+  path: '/projects',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ResumeRoute = ResumeRouteImport.update({
-  id: "/resume",
-  path: "/resume",
+  id: '/resume',
+  path: '/resume',
   getParentRoute: () => rootRouteImport,
 } as any)
 const WorkRoute = WorkRouteImport.update({
-  id: "/work",
-  path: "/work",
+  id: '/work',
+  path: '/work',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BlogIndexRoute = BlogIndexRouteImport.update({
-  id: "/blog/",
-  path: "/blog/",
+  id: '/blog/',
+  path: '/blog/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BlogSlugRoute = BlogSlugRouteImport.update({
-  id: "/blog/$slug",
-  path: "/blog/$slug",
+  id: '/blog/$slug',
+  path: '/blog/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DsaIndexRoute = DsaIndexRouteImport.update({
+  id: '/dsa/',
+  path: '/dsa/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DsaWeekRoute = DsaWeekRouteImport.update({
+  id: '/dsa/$week',
+  path: '/dsa/$week',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TravelIndexRoute = TravelIndexRouteImport.update({
-  id: "/travel/",
-  path: "/travel/",
+  id: '/travel/',
+  path: '/travel/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TravelSlugRoute = TravelSlugRouteImport.update({
-  id: "/travel/$slug",
-  path: "/travel/$slug",
+  id: '/travel/$slug',
+  path: '/travel/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
-  "/": typeof IndexRoute
-  "/projects": typeof ProjectsRoute
-  "/resume": typeof ResumeRoute
-  "/work": typeof WorkRoute
-  "/blog/$slug": typeof BlogSlugRoute
-  "/travel/$slug": typeof TravelSlugRoute
-  "/blog/": typeof BlogIndexRoute
-  "/travel/": typeof TravelIndexRoute
+  '/': typeof IndexRoute
+  '/projects': typeof ProjectsRoute
+  '/resume': typeof ResumeRoute
+  '/work': typeof WorkRoute
+  '/blog/$slug': typeof BlogSlugRoute
+  '/dsa/$week': typeof DsaWeekRoute
+  '/travel/$slug': typeof TravelSlugRoute
+  '/blog/': typeof BlogIndexRoute
+  '/dsa/': typeof DsaIndexRoute
+  '/travel/': typeof TravelIndexRoute
 }
 export interface FileRoutesByTo {
-  "/": typeof IndexRoute
-  "/projects": typeof ProjectsRoute
-  "/resume": typeof ResumeRoute
-  "/work": typeof WorkRoute
-  "/blog/$slug": typeof BlogSlugRoute
-  "/travel/$slug": typeof TravelSlugRoute
-  "/blog": typeof BlogIndexRoute
-  "/travel": typeof TravelIndexRoute
+  '/': typeof IndexRoute
+  '/projects': typeof ProjectsRoute
+  '/resume': typeof ResumeRoute
+  '/work': typeof WorkRoute
+  '/blog/$slug': typeof BlogSlugRoute
+  '/dsa/$week': typeof DsaWeekRoute
+  '/travel/$slug': typeof TravelSlugRoute
+  '/blog': typeof BlogIndexRoute
+  '/dsa': typeof DsaIndexRoute
+  '/travel': typeof TravelIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  "/": typeof IndexRoute
-  "/projects": typeof ProjectsRoute
-  "/resume": typeof ResumeRoute
-  "/work": typeof WorkRoute
-  "/blog/$slug": typeof BlogSlugRoute
-  "/travel/$slug": typeof TravelSlugRoute
-  "/blog/": typeof BlogIndexRoute
-  "/travel/": typeof TravelIndexRoute
+  '/': typeof IndexRoute
+  '/projects': typeof ProjectsRoute
+  '/resume': typeof ResumeRoute
+  '/work': typeof WorkRoute
+  '/blog/$slug': typeof BlogSlugRoute
+  '/dsa/$week': typeof DsaWeekRoute
+  '/travel/$slug': typeof TravelSlugRoute
+  '/blog/': typeof BlogIndexRoute
+  '/dsa/': typeof DsaIndexRoute
+  '/travel/': typeof TravelIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    | "/"
-    | "/projects"
-    | "/resume"
-    | "/work"
-    | "/blog/$slug"
-    | "/travel/$slug"
-    | "/blog/"
-    | "/travel/"
+    | '/'
+    | '/projects'
+    | '/resume'
+    | '/work'
+    | '/blog/$slug'
+    | '/dsa/$week'
+    | '/travel/$slug'
+    | '/blog/'
+    | '/dsa/'
+    | '/travel/'
   fileRoutesByTo: FileRoutesByTo
   to:
-    | "/"
-    | "/projects"
-    | "/resume"
-    | "/work"
-    | "/blog/$slug"
-    | "/travel/$slug"
-    | "/blog"
-    | "/travel"
+    | '/'
+    | '/projects'
+    | '/resume'
+    | '/work'
+    | '/blog/$slug'
+    | '/dsa/$week'
+    | '/travel/$slug'
+    | '/blog'
+    | '/dsa'
+    | '/travel'
   id:
-    | "__root__"
-    | "/"
-    | "/projects"
-    | "/resume"
-    | "/work"
-    | "/blog/$slug"
-    | "/travel/$slug"
-    | "/blog/"
-    | "/travel/"
+    | '__root__'
+    | '/'
+    | '/projects'
+    | '/resume'
+    | '/work'
+    | '/blog/$slug'
+    | '/dsa/$week'
+    | '/travel/$slug'
+    | '/blog/'
+    | '/dsa/'
+    | '/travel/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -129,66 +153,82 @@ export interface RootRouteChildren {
   ResumeRoute: typeof ResumeRoute
   WorkRoute: typeof WorkRoute
   BlogSlugRoute: typeof BlogSlugRoute
+  DsaWeekRoute: typeof DsaWeekRoute
   TravelSlugRoute: typeof TravelSlugRoute
   BlogIndexRoute: typeof BlogIndexRoute
+  DsaIndexRoute: typeof DsaIndexRoute
   TravelIndexRoute: typeof TravelIndexRoute
 }
 
-declare module "@tanstack/react-router" {
+declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    "/": {
-      id: "/"
-      path: "/"
-      fullPath: "/"
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    "/projects": {
-      id: "/projects"
-      path: "/projects"
-      fullPath: "/projects"
+    '/projects': {
+      id: '/projects'
+      path: '/projects'
+      fullPath: '/projects'
       preLoaderRoute: typeof ProjectsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    "/resume": {
-      id: "/resume"
-      path: "/resume"
-      fullPath: "/resume"
+    '/resume': {
+      id: '/resume'
+      path: '/resume'
+      fullPath: '/resume'
       preLoaderRoute: typeof ResumeRouteImport
       parentRoute: typeof rootRouteImport
     }
-    "/work": {
-      id: "/work"
-      path: "/work"
-      fullPath: "/work"
+    '/work': {
+      id: '/work'
+      path: '/work'
+      fullPath: '/work'
       preLoaderRoute: typeof WorkRouteImport
       parentRoute: typeof rootRouteImport
     }
-    "/blog/": {
-      id: "/blog/"
-      path: "/blog"
-      fullPath: "/blog/"
+    '/blog/': {
+      id: '/blog/'
+      path: '/blog'
+      fullPath: '/blog/'
       preLoaderRoute: typeof BlogIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    "/blog/$slug": {
-      id: "/blog/$slug"
-      path: "/blog/$slug"
-      fullPath: "/blog/$slug"
+    '/blog/$slug': {
+      id: '/blog/$slug'
+      path: '/blog/$slug'
+      fullPath: '/blog/$slug'
       preLoaderRoute: typeof BlogSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
-    "/travel/": {
-      id: "/travel/"
-      path: "/travel"
-      fullPath: "/travel/"
+    '/dsa/': {
+      id: '/dsa/'
+      path: '/dsa'
+      fullPath: '/dsa/'
+      preLoaderRoute: typeof DsaIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dsa/$week': {
+      id: '/dsa/$week'
+      path: '/dsa/$week'
+      fullPath: '/dsa/$week'
+      preLoaderRoute: typeof DsaWeekRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/travel/': {
+      id: '/travel/'
+      path: '/travel'
+      fullPath: '/travel/'
       preLoaderRoute: typeof TravelIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    "/travel/$slug": {
-      id: "/travel/$slug"
-      path: "/travel/$slug"
-      fullPath: "/travel/$slug"
+    '/travel/$slug': {
+      id: '/travel/$slug'
+      path: '/travel/$slug'
+      fullPath: '/travel/$slug'
       preLoaderRoute: typeof TravelSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
@@ -201,17 +241,19 @@ const rootRouteChildren: RootRouteChildren = {
   ResumeRoute: ResumeRoute,
   WorkRoute: WorkRoute,
   BlogSlugRoute: BlogSlugRoute,
+  DsaWeekRoute: DsaWeekRoute,
   TravelSlugRoute: TravelSlugRoute,
   BlogIndexRoute: BlogIndexRoute,
+  DsaIndexRoute: DsaIndexRoute,
   TravelIndexRoute: TravelIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
 
-import type { getRouter } from "./router.tsx"
-import type { createStart } from "@tanstack/react-start"
-declare module "@tanstack/react-start" {
+import type { getRouter } from './router.tsx'
+import type { createStart } from '@tanstack/react-start'
+declare module '@tanstack/react-start' {
   interface Register {
     ssr: true
     router: Awaited<ReturnType<typeof getRouter>>
