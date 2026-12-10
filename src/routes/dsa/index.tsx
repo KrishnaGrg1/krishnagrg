@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router"
 import { ArrowRightIcon } from "@phosphor-icons/react"
 import { principles, weeks } from "#/data/dsa"
 import type { Status } from "#/data/dsa"
-
+import { chapters } from "#/data/book"
 import {
   bookStats,
   resetProgress,
@@ -10,7 +10,6 @@ import {
   weekCounts,
   weekStatus,
 } from "#/data/progress"
-import { chapters } from "#/data/book"
 
 export const Route = createFileRoute("/dsa/")({
   head: () => ({

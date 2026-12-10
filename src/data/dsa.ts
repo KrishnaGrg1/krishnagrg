@@ -107,11 +107,36 @@ export const weeks: Week[] = [
       "slices.Clone and copy for independent copies",
     ],
     problems: [
-      lc(121, "best-time-to-buy-and-sell-stock", "Best Time to Buy and Sell Stock", "Easy"),
-      lc(26, "remove-duplicates-from-sorted-array", "Remove Duplicates from Sorted Array", "Easy"),
-      lc(167, "two-sum-ii-input-array-is-sorted", "Two Sum II - Input Array Is Sorted", "Medium"),
-      lc(11, "container-with-most-water", "Container With Most Water", "Medium"),
-      lc(3, "longest-substring-without-repeating-characters", "Longest Substring Without Repeating Characters", "Medium"),
+      lc(
+        121,
+        "best-time-to-buy-and-sell-stock",
+        "Best Time to Buy and Sell Stock",
+        "Easy"
+      ),
+      lc(
+        26,
+        "remove-duplicates-from-sorted-array",
+        "Remove Duplicates from Sorted Array",
+        "Easy"
+      ),
+      lc(
+        167,
+        "two-sum-ii-input-array-is-sorted",
+        "Two Sum II - Input Array Is Sorted",
+        "Medium"
+      ),
+      lc(
+        11,
+        "container-with-most-water",
+        "Container With Most Water",
+        "Medium"
+      ),
+      lc(
+        3,
+        "longest-substring-without-repeating-characters",
+        "Longest Substring Without Repeating Characters",
+        "Medium"
+      ),
       lc(53, "maximum-subarray", "Maximum Subarray", "Medium"),
     ],
     resources: [
@@ -144,9 +169,20 @@ export const weeks: Week[] = [
       lc(242, "valid-anagram", "Valid Anagram", "Easy"),
       lc(1, "two-sum", "Two Sum", "Easy"),
       lc(49, "group-anagrams", "Group Anagrams", "Medium"),
-      lc(128, "longest-consecutive-sequence", "Longest Consecutive Sequence", "Medium"),
+      lc(
+        128,
+        "longest-consecutive-sequence",
+        "Longest Consecutive Sequence",
+        "Medium"
+      ),
       lc(560, "subarray-sum-equals-k", "Subarray Sum Equals K", "Medium"),
-      lc(387, "first-unique-character-in-a-string", "First Unique Character in a String", "Easy", { optional: true }),
+      lc(
+        387,
+        "first-unique-character-in-a-string",
+        "First Unique Character in a String",
+        "Easy",
+        { optional: true }
+      ),
     ],
     resources: [
       { label: "Go maps in action", href: "https://go.dev/blog/maps" },
@@ -175,10 +211,18 @@ export const weeks: Week[] = [
       lc(21, "merge-two-sorted-lists", "Merge Two Sorted Lists", "Easy"),
       lc(141, "linked-list-cycle", "Linked List Cycle", "Easy"),
       lc(876, "middle-of-the-linked-list", "Middle of the Linked List", "Easy"),
-      lc(19, "remove-nth-node-from-end-of-list", "Remove Nth Node From End of List", "Medium"),
+      lc(
+        19,
+        "remove-nth-node-from-end-of-list",
+        "Remove Nth Node From End of List",
+        "Medium"
+      ),
     ],
     resources: [
-      { label: "Package container/list", href: "https://pkg.go.dev/container/list" },
+      {
+        label: "Package container/list",
+        href: "https://pkg.go.dev/container/list",
+      },
       { label: "VisuAlgo", href: "https://visualgo.net/en" },
     ],
   },
@@ -199,17 +243,53 @@ export const weeks: Week[] = [
       "Recursion depth is the tree height",
     ],
     problems: [
-      lc(104, "maximum-depth-of-binary-tree", "Maximum Depth of Binary Tree", "Easy"),
+      lc(
+        104,
+        "maximum-depth-of-binary-tree",
+        "Maximum Depth of Binary Tree",
+        "Easy"
+      ),
       lc(226, "invert-binary-tree", "Invert Binary Tree", "Easy"),
-      lc(102, "binary-tree-level-order-traversal", "Binary Tree Level Order Traversal", "Medium"),
-      lc(98, "validate-binary-search-tree", "Validate Binary Search Tree", "Medium"),
-      lc(199, "binary-tree-right-side-view", "Binary Tree Right Side View", "Medium"),
-      lc(215, "kth-largest-element-in-an-array", "Kth Largest Element in an Array", "Medium"),
-      lc(973, "k-closest-points-to-origin", "K Closest Points to Origin", "Medium"),
+      lc(
+        102,
+        "binary-tree-level-order-traversal",
+        "Binary Tree Level Order Traversal",
+        "Medium"
+      ),
+      lc(
+        98,
+        "validate-binary-search-tree",
+        "Validate Binary Search Tree",
+        "Medium"
+      ),
+      lc(
+        199,
+        "binary-tree-right-side-view",
+        "Binary Tree Right Side View",
+        "Medium"
+      ),
+      lc(
+        215,
+        "kth-largest-element-in-an-array",
+        "Kth Largest Element in an Array",
+        "Medium"
+      ),
+      lc(
+        973,
+        "k-closest-points-to-origin",
+        "K Closest Points to Origin",
+        "Medium"
+      ),
     ],
     resources: [
-      { label: "Package container/heap", href: "https://pkg.go.dev/container/heap" },
-      { label: "VisuAlgo: binary search tree", href: "https://visualgo.net/en/bst" },
+      {
+        label: "Package container/heap",
+        href: "https://pkg.go.dev/container/heap",
+      },
+      {
+        label: "VisuAlgo: binary search tree",
+        href: "https://visualgo.net/en/bst",
+      },
     ],
   },
   {
@@ -233,11 +313,19 @@ export const weeks: Week[] = [
       lc(733, "flood-fill", "Flood Fill", "Easy"),
       lc(200, "number-of-islands", "Number of Islands", "Medium"),
       lc(994, "rotting-oranges", "Rotting Oranges", "Medium"),
-      lc(1091, "shortest-path-in-binary-matrix", "Shortest Path in Binary Matrix", "Medium"),
+      lc(
+        1091,
+        "shortest-path-in-binary-matrix",
+        "Shortest Path in Binary Matrix",
+        "Medium"
+      ),
       lc(207, "course-schedule", "Course Schedule", "Medium"),
     ],
     resources: [
-      { label: "VisuAlgo: graph traversal", href: "https://visualgo.net/en/dfsbfs" },
+      {
+        label: "VisuAlgo: graph traversal",
+        href: "https://visualgo.net/en/dfsbfs",
+      },
     ],
   },
   {
@@ -258,11 +346,23 @@ export const weeks: Week[] = [
     ],
     problems: [
       lc(704, "binary-search", "Binary Search", "Easy"),
-      lc(34, "find-first-and-last-position-of-element-in-sorted-array", "Find First and Last Position of Element in Sorted Array", "Medium"),
+      lc(
+        34,
+        "find-first-and-last-position-of-element-in-sorted-array",
+        "Find First and Last Position of Element in Sorted Array",
+        "Medium"
+      ),
       lc(875, "koko-eating-bananas", "Koko Eating Bananas", "Medium"),
       lc(56, "merge-intervals", "Merge Intervals", "Medium"),
-      lc(435, "non-overlapping-intervals", "Non-overlapping Intervals", "Medium"),
-      lc(410, "split-array-largest-sum", "Split Array Largest Sum", "Hard", { optional: true }),
+      lc(
+        435,
+        "non-overlapping-intervals",
+        "Non-overlapping Intervals",
+        "Medium"
+      ),
+      lc(410, "split-array-largest-sum", "Split Array Largest Sum", "Hard", {
+        optional: true,
+      }),
     ],
     resources: [
       { label: "Package sort", href: "https://pkg.go.dev/sort" },
@@ -315,8 +415,18 @@ export const weeks: Week[] = [
     problems: [
       lc(62, "unique-paths", "Unique Paths", "Medium"),
       lc(63, "unique-paths-ii", "Unique Paths II", "Medium"),
-      lc(1143, "longest-common-subsequence", "Longest Common Subsequence", "Medium"),
-      lc(300, "longest-increasing-subsequence", "Longest Increasing Subsequence", "Medium"),
+      lc(
+        1143,
+        "longest-common-subsequence",
+        "Longest Common Subsequence",
+        "Medium"
+      ),
+      lc(
+        300,
+        "longest-increasing-subsequence",
+        "Longest Increasing Subsequence",
+        "Medium"
+      ),
       lc(72, "edit-distance", "Edit Distance", "Medium"),
     ],
     resources: [
@@ -340,9 +450,19 @@ export const weeks: Week[] = [
     ],
     problems: [
       lc(1, "two-sum", "Two Sum", "Easy", { redo: true }),
-      lc(3, "longest-substring-without-repeating-characters", "Longest Substring Without Repeating Characters", "Medium", { redo: true }),
-      lc(560, "subarray-sum-equals-k", "Subarray Sum Equals K", "Medium", { redo: true }),
-      lc(200, "number-of-islands", "Number of Islands", "Medium", { redo: true }),
+      lc(
+        3,
+        "longest-substring-without-repeating-characters",
+        "Longest Substring Without Repeating Characters",
+        "Medium",
+        { redo: true }
+      ),
+      lc(560, "subarray-sum-equals-k", "Subarray Sum Equals K", "Medium", {
+        redo: true,
+      }),
+      lc(200, "number-of-islands", "Number of Islands", "Medium", {
+        redo: true,
+      }),
       lc(322, "coin-change", "Coin Change", "Medium", { redo: true }),
     ],
     resources: [

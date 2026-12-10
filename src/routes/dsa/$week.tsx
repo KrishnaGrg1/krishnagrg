@@ -8,16 +8,16 @@ import {
 } from "@phosphor-icons/react"
 import { weeks } from "#/data/dsa"
 import type { Difficulty, Problem, Status } from "#/data/dsa"
-
+import { chapters } from "#/data/book"
+import type { Block, Chapter } from "#/data/book"
 import {
-  useProgress,
   problemKey,
   toggleChapter,
+  toggleProblem,
+  useProgress,
   weekCounts,
   weekStatus,
-  toggleProblem,
 } from "#/data/progress"
-import { chapters, type Chapter, type Block } from "#/data/book"
 
 export const Route = createFileRoute("/dsa/$week")({
   loader: ({ params }) => {

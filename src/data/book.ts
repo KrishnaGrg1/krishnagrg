@@ -2,6 +2,11 @@
  * The book: one chapter per week, written to be read top to bottom.
  * Chapter ids match week ids in ./dsa.ts ("week-0" ... "week-9").
  *
+ * Writing rules for this file:
+ *  - Plain, everyday words. Short sentences.
+ *  - Explain every technical word the first time it appears.
+ *  - Start with a real-life picture, then show the code.
+ *
  * In prose strings, `backticks` render as inline code.
  */
 
@@ -72,7 +77,11 @@ const trace = (title: string, columns: string[], rows: string[][]): Block => ({
   rows,
 })
 const list = (items: string[]): Block => ({ type: "list", items })
-const olist = (items: string[]): Block => ({ type: "list", items, ordered: true })
+const olist = (items: string[]): Block => ({
+  type: "list",
+  items,
+  ordered: true,
+})
 
 export const chapters: Record<string, Chapter> = {
   /* ------------------------------------------------------------------ */
@@ -80,40 +89,55 @@ export const chapters: Record<string, Chapter> = {
     id: "week-0",
     title: "Thinking in Big-O",
     subtitle:
-      "How to compare two solutions without a stopwatch, and a routine you can use on every problem.",
+      "A simple way to compare two solutions without a stopwatch, and a routine you can use on every problem.",
     minutes: 25,
     outcomes: [
-      "Explain what O(1), O(log n), O(n), O(n log n) and O(n²) mean in plain words",
-      "Look at a loop and say how its cost grows",
-      "Use the input size in a problem to guess which complexity is expected",
-      "Follow a six-step routine and write a table-driven test in Go",
+      "Say in plain words what O(1), O(log n), O(n), O(n log n) and O(n²) mean",
+      "Look at a loop and tell how much slower it gets when the input grows",
+      "Use the size limit in a problem to guess how fast your solution must be",
+      "Follow a six-step routine and write a simple test in Go",
     ],
     sections: [
       {
         id: "why-measure",
         title: "Why we need a way to measure",
         blocks: [
-          p("An algorithm is a precise list of steps that turns an input into an output. Most problems can be solved by many different algorithms, and the interesting question is which one is better."),
-          p("Picture a phone book with 1,000,000 names and you want one name. Plan A: start on page one and read every name until you find it. In the worst case that is 1,000,000 checks. Plan B: open the book in the middle, see whether your name comes before or after, throw away the half that cannot contain it, and repeat. That takes about 20 checks."),
-          p("Both plans are correct. Plan B does roughly fifty thousand times less work. Double the size of the book and Plan A doubles its work, while Plan B adds a single extra check. That difference in how the work grows is what we want to describe."),
-          p("We cannot use seconds for this. Seconds depend on your laptop, the language, and what else is running. So we count how the number of steps grows as the input size, which we call n, grows. This is Big-O notation."),
-          idea("Big-O describes growth, not speed", "It answers one question: if the input gets 10 times bigger, how much more work do I do? Ten times more? A hundred times more? Barely any more?"),
+          p(
+            "An algorithm is just a list of steps that solves a problem. A cooking recipe is a good example: follow the steps and you get the dish. Most problems can be solved in many different ways, so we need a way to say which way is better."
+          ),
+          p(
+            "Imagine a phone book with 1,000,000 names. You want to find one name. Plan A: start at page one and read every name until you find it. In the worst case you read 1,000,000 names. Plan B: open the book in the middle. If your name comes earlier in the alphabet, ignore the second half. If it comes later, ignore the first half. Repeat. You find the name in about 20 looks."
+          ),
+          p(
+            "Both plans give the right answer. But Plan B does about fifty thousand times less work. Now double the size of the book. Plan A needs twice as much work. Plan B needs just one more look. This difference, how the work grows when the input grows, is what we want to describe."
+          ),
+          p(
+            "We cannot use seconds to describe it, because seconds change with your computer, your programming language and what else is running. So we count steps instead. We call the size of the input n. Then we ask: when n gets bigger, how many more steps do I need? The way we write the answer is called Big-O."
+          ),
+          idea(
+            "Big-O is about growth, not speed",
+            "It answers one question: if the input becomes 10 times bigger, how much more work do I do? Ten times more? A hundred times more? Almost no more?"
+          ),
         ],
       },
       {
         id: "reading-big-o",
         title: "Reading Big-O",
         blocks: [
-          p("Here are the growth rates you will meet again and again, from cheapest to most expensive."),
+          p(
+            "These are the growth rates you will see again and again. They are listed from the cheapest to the most expensive."
+          ),
           list([
-            "O(1), constant: the work does not depend on n. Reading `nums[0]` or looking up a key in a map.",
-            "O(log n), logarithmic: the work is cut in half each step. Binary search.",
-            "O(n), linear: one pass over the input. Summing a slice.",
-            "O(n log n): sorting well. Usually 'do something O(log n) for each of n items'.",
-            "O(n²), quadratic: for every item, look at every other item. Two nested loops.",
-            "O(2ⁿ), exponential: try every subset of the input. Only fine for tiny n.",
+            "O(1), constant: the work stays the same, however big the input is. Example: reading `nums[0]`, or looking up a key in a map.",
+            "O(log n), logarithmic: the work is cut in half at every step. Example: the phone book plan (binary search).",
+            "O(n), linear: you look at each item once. Example: adding up all numbers in a slice.",
+            "O(n log n): a good sorting method. Think of it as 'do a small O(log n) job for each of the n items'.",
+            "O(n²), quadratic: for every item, you look at every other item. Example: two loops, one inside the other.",
+            "O(2ⁿ), exponential: you try every possible group of items. This is only fine when n is very small.",
           ]),
-          p("Each one is easy to spot in code. Read the four small functions below."),
+          p(
+            "You can spot each of these in code. Read the four small functions below. A slice is Go's list of values, like `[]int{4, 7, 9}`."
+          ),
           code(
             `
 // O(1): one step, no matter how long nums is.
@@ -121,7 +145,7 @@ func first(nums []int) int {
 	return nums[0]
 }
 
-// O(n): the loop body runs once per element.
+// O(n): the loop runs once for every number.
 func sum(nums []int) int {
 	total := 0
 	for _, n := range nums {
@@ -130,7 +154,7 @@ func sum(nums []int) int {
 	return total
 }
 
-// O(n²): for each i, the inner loop visits up to n other elements.
+// O(n²): for every i, the inner loop looks at the numbers after it.
 func hasPair(nums []int, target int) bool {
 	for i := 0; i < len(nums); i++ {
 		for j := i + 1; j < len(nums); j++ {
@@ -142,7 +166,7 @@ func hasPair(nums []int, target int) bool {
 	return false
 }
 
-// O(log n): n is halved every iteration.
+// O(log n): n is cut in half every time round the loop.
 func halvings(n int) int {
 	steps := 0
 	for n > 1 {
@@ -153,84 +177,130 @@ func halvings(n int) int {
 }`,
             "Four functions, four growth rates."
           ),
-          p("To see why these differences matter, look at how many steps each rate needs as n grows."),
+          p(
+            "Why does this matter? Look at how many steps each growth rate needs as the input gets bigger."
+          ),
           trace(
-            "Steps needed as n grows",
-            ["n", "log n", "n", "n log n", "n²"],
+            "Steps needed as the input grows",
+            [
+              "Input size n",
+              "log n steps",
+              "n steps",
+              "n log n steps",
+              "n² steps",
+            ],
             [
               ["10", "3", "10", "33", "100"],
               ["1,000", "10", "1,000", "10,000", "1,000,000"],
-              ["1,000,000", "20", "1,000,000", "20,000,000", "1,000,000,000,000"],
+              [
+                "1,000,000",
+                "20",
+                "1,000,000",
+                "20,000,000",
+                "1,000,000,000,000",
+              ],
             ]
           ),
-          p("At a million items, an O(n log n) algorithm needs about twenty million steps, which a computer finishes in a blink. An O(n²) algorithm needs a trillion, which takes minutes or hours. This is why interviewers care."),
-          h("Four rules for simplifying"),
+          p(
+            "With a million items, an O(n log n) method needs about twenty million steps. A computer does that in a blink. An O(n²) method needs a trillion steps, which can take hours. That is why interviewers care about Big-O."
+          ),
+          h("Four rules to simplify"),
           olist([
-            "Drop constants. Two operations per element is still O(n), because doubling the input still doubles the work.",
-            "Keep only the biggest term. O(n² + n) is just O(n²), because for large n the n² part dominates.",
-            "Steps one after another add. A loop over n followed by a loop over n is O(n + n) = O(n).",
-            "Steps inside steps multiply. A loop over n that contains a loop over n is O(n × n) = O(n²).",
+            "Ignore the plain numbers. If you do 2 things for each item, it is still O(n). Doubling the input still doubles the work.",
+            "Keep only the biggest part. O(n² + n) is just O(n²), because when n is big, the n² part is much bigger than the n part.",
+            "Jobs one after another add up. A loop over n items, then another loop over n items, is O(n + n), which is O(n).",
+            "A job inside a job multiplies. A loop over n items with another loop over n items inside it is O(n × n), which is O(n²).",
           ]),
-          warn("Big-O is not about lines of code", "A single line like `slices.Sort(nums)` hides an O(n log n) algorithm. A ten-line function with one loop is O(n). Always ask what the repeated work is and how many times it repeats."),
+          warn(
+            "Short code is not always fast code",
+            "One line like `slices.Sort(nums)` hides a whole O(n log n) method inside it. A ten-line function with one loop is only O(n). Do not count lines. Ask: what work is repeated, and how many times?"
+          ),
         ],
       },
       {
         id: "space",
-        title: "Space complexity: the memory side",
+        title: "Space: how much memory you use",
         blocks: [
-          p("Time complexity counts steps. Space complexity counts extra memory your algorithm needs as n grows. We usually do not count the input itself, only the new things you create: a new slice, a map, or recursive calls waiting on the call stack."),
-          p("The two often trade against each other. Suppose you want to know whether a slice contains a duplicate. The brute-force way compares every pair, which is O(n²) time and O(1) extra space. Or you can remember every value you have seen in a map, which is O(n) time and O(n) extra space."),
+          p(
+            "Time is about steps. Space is about extra memory. We count the new things you create while solving: a new slice, a map, or function calls waiting to finish. We do not count the input itself."
+          ),
+          p(
+            "Time and space often pull against each other. Say you want to know if a slice has a repeated number. Method 1: compare every pair. That is O(n²) time but uses almost no extra memory. Method 2: write down every number you have seen in a map. That is O(n) time but needs O(n) memory for the map. You spend memory to save time."
+          ),
           code(
             `
 func hasDuplicate(nums []int) bool {
-	seen := make(map[int]bool, len(nums))
+	seen := make(map[int]bool, len(nums)) // our notebook of numbers we have met
 	for _, n := range nums {
 		if seen[n] {
-			return true
+			return true // we have met this number before
 		}
 		seen[n] = true
 	}
 	return false
 }`,
-            "O(n) time, O(n) extra space. We bought speed with memory."
+            "O(n) time, O(n) extra space. We paid memory to get speed."
           ),
-          tip("Recursion uses memory too", "A recursive function that goes n calls deep uses O(n) stack space, even if it never creates a slice or map. Keep this in mind from the tree chapter onward."),
+          tip(
+            "Recursion also uses memory",
+            "Recursion means a function calls itself. If it goes n calls deep, those n waiting calls take O(n) memory, even if you never create a slice or map. Remember this when we reach trees."
+          ),
         ],
       },
       {
         id: "constraints",
-        title: "Let the constraints tell you the answer",
+        title: "The input limit tells you how fast you must be",
         blocks: [
-          p("Every problem states how large n can be. That number is a hint about the complexity the problem setter expects. A computer does very roughly 100 million simple operations per second, and these problems are designed to finish in about a second."),
+          p(
+            "Every problem tells you how big n can be. This is a hint. A computer can do roughly 100 million simple steps in one second, and problems are made so that a good solution finishes in about a second. So you can use the limit to guess the speed you need."
+          ),
           trace(
-            "From input size to target complexity",
+            "From the input limit to the speed you need",
             ["If n is up to", "Aim for", "Typical idea"],
             [
-              ["10", "O(n!)", "try every ordering"],
-              ["20", "O(2ⁿ)", "try every subset (backtracking)"],
-              ["500", "O(n³)", "three nested loops"],
-              ["5,000", "O(n²)", "nested loops, 2D dynamic programming"],
-              ["100,000 to 1,000,000", "O(n log n) or O(n)", "sorting, heaps, hash maps, two pointers, sliding window"],
-              ["1,000,000,000", "O(log n) or O(1)", "binary search or a formula"],
+              ["10", "O(n!)", "try every order"],
+              ["20", "O(2ⁿ)", "try every group of items (backtracking)"],
+              ["500", "O(n³)", "three loops inside each other"],
+              [
+                "5,000",
+                "O(n²)",
+                "two loops, or a 2D table (dynamic programming)",
+              ],
+              [
+                "100,000 to 1,000,000",
+                "O(n log n) or O(n)",
+                "sorting, heaps, maps, two pointers, sliding window",
+              ],
+              [
+                "1,000,000,000",
+                "O(log n) or O(1)",
+                "binary search, or a formula",
+              ],
             ]
           ),
-          p("So if a problem says n can be 100,000 and your first idea is two nested loops, you already know it will be too slow and you should look for a pattern that does one pass."),
+          p(
+            "So if a problem says n can be 100,000 and your first idea is two loops inside each other, you already know it is too slow (100,000 × 100,000 is ten billion). Look for a way to do it in one pass."
+          ),
         ],
       },
       {
         id: "routine",
         title: "A routine for every problem",
         blocks: [
-          p("Good problem solvers are not faster thinkers. They follow a routine, so they never stare at a blank editor. Use these six steps on every problem in this book."),
+          p(
+            "Good problem solvers are not magic. They follow the same steps every time, so they never sit staring at an empty screen. Use these six steps on every problem in this book."
+          ),
           olist([
-            "Restate the problem in your own words and read the constraints. What is n? What are the value ranges? Can the input be empty?",
-            "Work one small example by hand, on paper, and write down what you did.",
-            "Write the brute force in your head and state its complexity. It is always fine to start slow.",
-            "Ask what repeated work the brute force does, then find the pattern that removes it.",
-            "Write the Go code, then test it with edge cases: empty, one element, all equal, the largest case.",
-            "State the final time and space complexity out loud, and write three lines of notes.",
+            "Say the problem in your own words and read the limits. How big can n be? What values can appear? Can the input be empty?",
+            "Pick one small example and solve it by hand on paper. Write down what you did.",
+            "Think of the slow, simple solution (the brute force) and say how slow it is. Starting slow is fine.",
+            "Ask: what work does the slow solution repeat? Find a pattern that removes the repeated work.",
+            "Write the Go code. Then test it with tricky inputs: empty, one item, all items equal, the biggest case.",
+            "Say the final time and space cost out loud, and write three lines of notes.",
           ]),
-          p("In Go, the usual way to test is a table-driven test. You list inputs and expected outputs in a slice of structs and loop over them. Adding an edge case costs one line."),
+          p(
+            "In Go, the usual way to test is a table-driven test. You make a list of inputs with the answers you expect, then loop over the list. To add a new tricky case, you add one line."
+          ),
           code(
             `
 package main
@@ -258,30 +328,33 @@ func TestSum(t *testing.T) {
 		})
 	}
 }`,
-            "Save as main_test.go next to your solution and run go test."
+            "Save this as main_test.go next to your solution and run: go test"
           ),
         ],
       },
     ],
     takeaways: [
-      "Big-O describes how work grows with input size, not how many seconds it takes.",
-      "Nested loops multiply, sequential loops add, constants and small terms are dropped.",
-      "Memory is a cost too. Maps and extra slices often turn O(n²) time into O(n) time for O(n) space.",
-      "The constraints in a problem hint at the target complexity.",
-      "Follow the routine: restate, example, brute force, find the repeated work, code, test.",
+      "Big-O tells you how the work grows when the input grows. It does not tell you seconds.",
+      "A loop inside a loop multiplies. Loops one after another add. Plain numbers and small parts are ignored.",
+      "Memory has a cost too. A map often turns O(n²) time into O(n) time by using O(n) memory.",
+      "The input limit in a problem tells you which speed to aim for.",
+      "Follow the routine: say it, try an example, brute force, find the repeated work, code, test.",
     ],
     exercises: [
       {
-        prompt: "What is the time complexity of a loop over n items that, inside the loop, runs a second loop that always runs exactly 5 times?",
-        hint: "Multiply n by 5, then apply the rule about constants.",
+        prompt:
+          "A loop runs over n items. Inside it, a second loop always runs exactly 5 times. What is the time cost?",
+        hint: "The total is n × 5. Now use the rule about ignoring plain numbers.",
       },
       {
-        prompt: "A problem says n can be 200,000. Is an O(n²) solution acceptable? What about O(n log n)?",
-        hint: "Compute 200,000² and compare with 100 million operations per second.",
+        prompt:
+          "A problem says n can be 200,000. Is an O(n²) solution fast enough? What about O(n log n)?",
+        hint: "Work out 200,000 × 200,000 and compare it with 100 million steps per second.",
       },
       {
-        prompt: "Write a table-driven test for a function `max(nums []int) int` that includes at least one case you think could break it.",
-        hint: "What should it do for a slice of all negative numbers? For an empty slice?",
+        prompt:
+          "Write a table-driven test for a function `max(nums []int) int`. Include at least one case that you think could break it.",
+        hint: "What should happen if all numbers are negative? What if the slice is empty?",
       },
     ],
   },
@@ -291,51 +364,72 @@ func TestSum(t *testing.T) {
     id: "week-1",
     title: "Arrays, Two Pointers and Sliding Window",
     subtitle:
-      "How Go slices really work, and three patterns that turn O(n²) scans into one pass.",
+      "How Go slices really work, and three tricks that turn slow double loops into one quick pass.",
     minutes: 40,
     outcomes: [
-      "Explain len, cap and why two slices can share memory",
-      "Solve sorted-array problems with two pointers and justify why no answer is skipped",
-      "Write fixed and variable sliding windows",
-      "Use Kadane's algorithm for the maximum subarray",
+      "Explain len, cap, and why two slices can share the same memory",
+      "Solve sorted-list problems with two pointers, and explain why no answer is missed",
+      "Write a fixed-size and a changing-size sliding window",
+      "Use Kadane's trick to find the best running total",
     ],
     sections: [
       {
         id: "slices",
         title: "Arrays and slices in Go",
         blocks: [
-          p("An array in Go has a fixed length that is part of its type: `[3]int` and `[4]int` are different types. You rarely use arrays directly. Instead you use a slice, written `[]int`, which can grow and shrink."),
-          p("A slice is a small header with three fields: a pointer to a backing array, a length, and a capacity. `len(s)` is how many elements you can use. `cap(s)` is how many fit in the backing array starting from the slice's first element, before Go has to allocate a bigger array."),
-          idea("A slice is a window onto an array", "Taking a sub-slice like `nums[1:3]` does not copy anything. It creates a new window onto the same backing array, so writing through one window changes what the other sees."),
+          p(
+            "An array is a row of boxes, each holding one value. In Go, an array has a fixed size that is part of its type: `[3]int` and `[4]int` are different types. Because of this, you rarely use arrays directly. You use a slice instead, written `[]int`. A slice is a row of boxes that can grow and shrink."
+          ),
+          p(
+            "A slice is really a small label with three things written on it: where the boxes are stored (a pointer to a backing array), how many boxes you are using (the length, `len(s)`), and how many boxes are available before Go must find a bigger place (the capacity, `cap(s)`)."
+          ),
+          idea(
+            "A slice is a window onto an array",
+            "When you cut a piece like `nums[1:3]`, nothing is copied. You just get a new window onto the same boxes. If you change a value through one window, the other window sees the change."
+          ),
           code(
             `
 nums := []int{10, 20, 30, 40}
-view := nums[1:3]      // window over 20 and 30
+view := nums[1:3]      // a window showing 20 and 30
 
 fmt.Println(len(view)) // 2
 view[0] = 99
-fmt.Println(nums)      // [10 99 30 40]  nums changed too`,
-            "Sub-slices share memory."
+fmt.Println(nums)      // [10 99 30 40]  nums changed too!`,
+            "Pieces of a slice share the same memory."
           ),
-          p("The same sharing causes a classic surprise with `append`. If there is spare capacity, append writes into the existing array instead of allocating a new one."),
+          p(
+            "The same sharing causes a famous surprise with `append`. If there is spare room, append writes into the same boxes instead of making new ones."
+          ),
           code(
             `
-a := make([]int, 3, 10) // len 3, cap 10
+a := make([]int, 3, 10) // length 3, room for 10
 b := append(a, 1)
 c := append(a, 2)
-fmt.Println(b[3], c[3]) // 2 2  both wrote into the same slot`,
-            "b and c are two slices over one backing array."
+fmt.Println(b[3], c[3]) // 2 2  both wrote into the same box`,
+            "b and c are two slices over one set of boxes."
           ),
-          p("When you need an independent copy, make one on purpose with `slices.Clone(nums)` or `copy`."),
-          warn("Always assign the result of append", "Write `nums = append(nums, x)`. Append may return a different slice if it had to reallocate, so ignoring the return value loses your element."),
+          p(
+            "When you want a separate copy that does not share anything, make one on purpose with `slices.Clone(nums)` or `copy`."
+          ),
+          warn(
+            "Always save the result of append",
+            "Write `nums = append(nums, x)`. Sometimes append has to move everything to a bigger place and gives you back a new slice. If you throw the result away, your new item is lost."
+          ),
         ],
       },
       {
         id: "two-pointers",
         title: "Two pointers",
         blocks: [
-          p("The brute-force way to find two numbers that add up to a target in a sorted slice is to try every pair, which is O(n²). But the slice is sorted, and that fact is information we are wasting."),
-          p("Put one pointer `l` at the start (the smallest value) and one pointer `r` at the end (the largest). Look at the sum. If it is too small, the only way to make it bigger is to move `l` right, to a larger number. If it is too big, move `r` left. Every step throws away at least one pointer position forever, so there are at most n steps."),
+          p(
+            "A pointer here just means an index, a number that says 'I am looking at this position'. Two pointers means we use two such numbers at the same time."
+          ),
+          p(
+            "Problem: in a sorted slice, find two numbers that add up to a target. The slow way is to try every pair, which is O(n²). But the slice is sorted, and that is useful information we should not waste."
+          ),
+          p(
+            "Put one pointer `l` (left) at the start, where the smallest number is. Put another pointer `r` (right) at the end, where the biggest number is. Add the two numbers. If the sum is too small, we need a bigger number, so move `l` to the right. If the sum is too big, move `r` to the left. Every step removes one position for good, so we take at most n steps."
+          ),
           code(
             `
 func twoSumSorted(nums []int, target int) (int, int, bool) {
@@ -346,9 +440,9 @@ func twoSumSorted(nums []int, target int) (int, int, bool) {
 		case sum == target:
 			return l, r, true
 		case sum < target:
-			l++
+			l++ // too small: we need a bigger left number
 		default:
-			r--
+			r-- // too big: we need a smaller right number
 		}
 	}
 	return -1, -1, false
@@ -357,18 +451,22 @@ func twoSumSorted(nums []int, target int) (int, int, bool) {
           ),
           trace(
             "nums = [1, 3, 4, 6, 8, 11], target = 10",
-            ["l", "r", "nums[l] + nums[r]", "Decision"],
+            ["l", "r", "nums[l] + nums[r]", "What we do"],
             [
               ["0", "5", "1 + 11 = 12", "too big, move r left"],
               ["0", "4", "1 + 8 = 9", "too small, move l right"],
               ["1", "4", "3 + 8 = 11", "too big, move r left"],
               ["1", "3", "3 + 6 = 9", "too small, move l right"],
-              ["2", "3", "4 + 6 = 10", "found"],
+              ["2", "3", "4 + 6 = 10", "found it"],
             ]
           ),
-          h("Why it never skips the answer"),
-          p("Suppose the sum at `l` and `r` is too small. `nums[r]` is the largest value still in play, so pairing `nums[l]` with any other remaining value gives an even smaller sum. That means `nums[l]` cannot be part of any answer, and moving `l` is safe. The same argument works for `r`. When you can state this kind of reasoning, you have an invariant, and you can trust the code."),
-          p("Two pointers also reverse things in place, where the pointers swap and walk toward each other."),
+          h("Why we never skip the answer"),
+          p(
+            "Say the sum is too small. `nums[r]` is the biggest number we still have. So even with the biggest partner, `nums[l]` is not enough. That means `nums[l]` can never be part of the answer, and it is safe to throw it away by moving `l`. The same thinking works for `r`. When you can explain why a step is safe, you can trust your code. This kind of reason is called an invariant: something that stays true all the time."
+          ),
+          p(
+            "Two pointers can also reverse a list in place. The pointers swap their values and walk toward each other."
+          ),
           code(
             `
 func reverse(s []byte) {
@@ -377,16 +475,23 @@ func reverse(s []byte) {
 	}
 }`
           ),
-          tip("When to think of it", "A sorted array, a pair or triple that must satisfy a condition, or something palindrome-like where you compare both ends. If the array is not sorted you can sort it first for O(n log n), unless the answer needs the original indices."),
+          tip(
+            "When to think of it",
+            "Think of two pointers when the list is sorted, when you need a pair that meets a condition, or when you compare both ends (like checking a palindrome). If the list is not sorted, you can sort it first for O(n log n), unless you need the original positions."
+          ),
         ],
       },
       {
         id: "sliding-window",
         title: "Sliding window",
         blocks: [
-          p("A sliding window is a range of the slice, from index `left` to `right`, that moves forward. You add one element on the right, remove elements from the left when needed, and keep a running answer. The key is that you never recompute the window from scratch."),
-          h("Fixed-size window"),
-          p("Task: find the largest sum of any k consecutive numbers. Brute force sums k numbers for each start, which is O(n × k). Instead, when the window slides one step, one number enters and one number leaves, so the new sum is the old sum plus the entering value minus the leaving value."),
+          p(
+            "A sliding window is a part of the slice from position `left` to position `right`. Picture a small frame sliding along a long strip. You add one new item on the right, remove old items on the left when needed, and keep an answer up to date. The big idea: never count the whole window again from the start."
+          ),
+          h("A window of fixed size"),
+          p(
+            "Task: find the biggest sum of any k numbers in a row. The slow way adds k numbers for every start, which costs O(n × k). The quick way: when the window moves one step, one number enters and one number leaves. So the new sum is the old sum, plus the number that came in, minus the number that left."
+          ),
           code(
             `
 func maxSumK(nums []int, k int) int {
@@ -395,16 +500,16 @@ func maxSumK(nums []int, k int) int {
 	}
 	window := 0
 	for i := 0; i < k; i++ {
-		window += nums[i]
+		window += nums[i] // sum of the first window
 	}
 	best := window
 	for i := k; i < len(nums); i++ {
-		window += nums[i] - nums[i-k]
+		window += nums[i] - nums[i-k] // add the new one, remove the old one
 		best = max(best, window)
 	}
 	return best
 }`,
-            "O(n) time, O(1) space. max is built into Go 1.21+."
+            "O(n) time, O(1) space. The built-in max needs Go 1.21 or newer."
           ),
           trace(
             "nums = [2, 1, 5, 1, 3, 2], k = 3",
@@ -416,45 +521,56 @@ func maxSumK(nums []int, k int) int {
               ["[1, 3, 2]", "6", "9"],
             ]
           ),
-          h("Variable-size window"),
-          p("Sometimes the window size is what you are optimizing. Task: the length of the longest substring with no repeated characters. Expand `right` one character at a time. If the new character already appears inside the window, jump `left` just past its previous position, which makes the window valid again."),
+          h("A window that changes size"),
+          p(
+            "Sometimes the size of the window is the thing you want to find. Task: the longest piece of a string with no repeated letter. Move `right` forward one letter at a time. If the new letter is already inside the window, move `left` to just after the old copy of that letter. Now the window is valid again."
+          ),
           code(
             `
 func lengthOfLongestSubstring(s string) int {
-	last := map[byte]int{} // character -> most recent index
+	last := map[byte]int{} // letter -> the last position we saw it
 	left, best := 0, 0
 	for right := 0; right < len(s); right++ {
 		if idx, ok := last[s[right]]; ok && idx >= left {
-			left = idx + 1
+			left = idx + 1 // jump past the old copy
 		}
 		last[s[right]] = right
 		best = max(best, right-left+1)
 	}
 	return best
 }`,
-            "O(n) time. This version treats the string as bytes, which is fine for ASCII."
+            "O(n) time. This treats the string as bytes, which is fine for English letters."
           ),
-          p("Even though there is a pointer that moves inside a loop, each pointer only ever moves forward, so the total work is at most 2n steps and the answer is O(n)."),
-          idea("The window needs an invariant", "Before you write a window, finish this sentence: 'the window is valid when ...'. For the example above, it is valid when no character repeats. Everything you do with `left` exists to restore that sentence."),
+          p(
+            "There is a pointer moving inside a loop, but both `left` and `right` only ever move forward. Each can move at most n times, so the total work is at most 2n steps. That is O(n)."
+          ),
+          idea(
+            "A window needs a rule",
+            "Before you code a window, finish this sentence: 'The window is valid when ...'. In the example above: valid when no letter repeats. All the moves of `left` exist only to make that sentence true again."
+          ),
         ],
       },
       {
         id: "kadane",
-        title: "Kadane's algorithm: best running total",
+        title: "Kadane's trick: the best running total",
         blocks: [
-          p("Task: given numbers that may be negative, find the contiguous subarray with the largest sum. Brute force checks every start and end, which is O(n²) or worse."),
-          p("Walk left to right and keep `cur`, the best sum of a subarray that ends at the current position. At each number you have two choices: extend the previous subarray, or throw it away and start fresh at this number. You extend only if the previous sum helps, so `cur = max(n, cur + n)`. Track the best `cur` you ever see."),
+          p(
+            "Task: you have numbers that can be negative. Find the group of neighbouring numbers with the biggest sum. Trying every start and end is O(n²) or worse."
+          ),
+          p(
+            "Here is the quick way. Walk from left to right and remember `cur`: the best sum of a group that ends right here. At each new number you have two choices. Choice 1: add it to the group you already have. Choice 2: forget the old group and start fresh from this number. Pick the better one: `cur = max(n, cur + n)`. Along the way, remember the biggest `cur` you ever saw."
+          ),
           code(
             `
 func maxSubArray(nums []int) int {
 	best, cur := nums[0], nums[0]
 	for _, n := range nums[1:] {
-		cur = max(n, cur+n)
+		cur = max(n, cur+n) // keep the old group, or start fresh?
 		best = max(best, cur)
 	}
 	return best
 }`,
-            "O(n) time, O(1) space. Assumes nums is not empty."
+            "O(n) time, O(1) space. This assumes nums is not empty."
           ),
           trace(
             "nums = [-2, 1, -3, 4, -1, 2, 1, -5, 4]",
@@ -471,29 +587,34 @@ func maxSubArray(nums []int) int {
               ["4", "5", "6"],
             ]
           ),
-          p("The best subarray is [4, -1, 2, 1] with sum 6. Notice the pattern: we carry one small piece of state forward and decide at each step. This idea returns in dynamic programming."),
+          p(
+            "The best group is [4, -1, 2, 1] with sum 6. Notice what we did: we carried one small piece of information forward and made one simple decision at each step. You will see this idea again in dynamic programming."
+          ),
         ],
       },
     ],
     takeaways: [
-      "A slice is a window over a backing array. Sub-slices share memory, so clone when you need independence.",
-      "Two pointers work when moving one pointer provably cannot skip the answer. Write that reason down.",
-      "A sliding window keeps a running value and updates it instead of recomputing.",
-      "Each pointer moves forward only, so windows are O(n) even with an inner loop.",
-      "Kadane's algorithm keeps one running state: extend or start fresh.",
+      "A slice is a window over some boxes in memory. Pieces share memory, so clone when you want a separate copy.",
+      "Two pointers work when moving one pointer can never skip the answer. Write down why.",
+      "A sliding window keeps a running value and updates it, instead of counting again from scratch.",
+      "Pointers only move forward, so a window is O(n) even with a loop inside a loop.",
+      "Kadane's trick keeps one running value and decides each time: continue or start fresh.",
     ],
     exercises: [
       {
-        prompt: "Write `removeDuplicates(nums []int) int` that removes duplicates from a sorted slice in place and returns the new length, using one slow and one fast pointer.",
-        hint: "The slow pointer marks where the next unique value goes. The fast pointer scans ahead.",
+        prompt:
+          "Write `removeDuplicates(nums []int) int`. It removes repeated values from a sorted slice in place and returns the new length. Use one slow pointer and one fast pointer.",
+        hint: "The slow pointer marks where the next different value should go. The fast pointer runs ahead and looks for it.",
       },
       {
-        prompt: "Find the container with the most water: given heights, pick two lines that hold the most water between them.",
-        hint: "Start with the widest pair. Which pointer should you move, and why does moving the taller line never help?",
+        prompt:
+          "Container with most water: you are given heights of lines. Pick two lines that hold the most water between them.",
+        hint: "Start with the two outer lines (the widest pair). Which pointer should move? Why can moving the taller line never help?",
       },
       {
-        prompt: "Why does the sliding window for the longest unique substring check `idx >= left`?",
-        hint: "A character can appear in the map from an old window that has already been left behind.",
+        prompt:
+          "In the longest-unique-substring code, why do we check `idx >= left`?",
+        hint: "The map can remember a letter from a part of the string that is already outside the window.",
       },
     ],
   },
@@ -503,34 +624,43 @@ func maxSubArray(nums []int) int {
     id: "week-2",
     title: "Hash Maps and Sets",
     subtitle:
-      "Remember what you have seen so a repeated search becomes a single lookup.",
+      "Write down what you have already seen, so that finding it again takes one quick look instead of a long search.",
     minutes: 35,
     outcomes: [
-      "Choose the right key and value for a map before writing code",
-      "Use the comma-ok form to tell 'missing' apart from 'zero'",
-      "Build sets and frequency counters in Go",
-      "Use prefix sums with a map to count subarrays",
+      "Choose the key and the value of a map before you write any code",
+      "Use the comma-ok form to tell 'not there' apart from 'zero'",
+      "Build sets and counters in Go",
+      "Use prefix sums with a map to count groups of numbers",
     ],
     sections: [
       {
         id: "maps",
-        title: "What a hash map buys you",
+        title: "What a hash map gives you",
         blocks: [
-          p("A map stores pairs: a key and the value you remember for it. Its superpower is that finding, adding or removing a key takes about one step on average, no matter how many keys are stored. That is O(1) average time."),
-          p("This changes how you solve problems. Whenever your brute force looks like 'for each element, scan the rest of the input to find something', ask whether you can instead remember something about earlier elements and look it up in one step. That swaps an inner loop for a map lookup and typically takes you from O(n²) to O(n) at the price of O(n) memory."),
-          idea("Decide the key and the value first", "Before writing any code, say out loud: 'The key is the thing I will ask about. The value is what I remember about it.' For Two Sum the key is a number I might need later, and the value is its index."),
+          p(
+            "A map stores pairs. Each pair has a key (the thing you look up) and a value (what you remember about it). Think of a dictionary: the word is the key, the meaning is the value. The great thing about a map is that finding, adding or removing a key takes about one step on average, even if the map holds a million keys. We write this as O(1) average time."
+          ),
+          p(
+            "This changes how you solve problems. Often your slow solution says: 'for each item, search through all the other items to find something'. Ask yourself instead: can I remember something about the earlier items, and look it up in one step? That replaces the inner loop with a map lookup. A typical result: O(n²) becomes O(n), and you pay with O(n) memory."
+          ),
+          idea(
+            "Decide the key and the value first",
+            "Before writing code, say this out loud: 'The key is the thing I will ask about. The value is what I remember about it.' For Two Sum, the key is a number I might need later, and the value is where I saw it (its index)."
+          ),
           h("The comma-ok check"),
-          p("In Go, reading a missing key does not fail. It gives you the zero value of the value type, which is 0 for ints. That is handy for counting, but it makes 'the key is missing' look like 'the key holds 0'. The two-value form tells them apart."),
+          p(
+            "In Go, if you read a key that is not in the map, you do not get an error. You get the zero value for that type, which is 0 for numbers. That is handy for counting. But it also means 'not in the map' looks the same as 'the value is 0'. The two-value form fixes this: the second value, `ok`, tells you if the key was really there."
+          ),
           code(
             `
 ages := map[string]int{"asha": 0}
 
 v := ages["ravi"]          // 0, but ravi is not in the map
-v, ok := ages["ravi"]      // v == 0, ok == false
-v, ok = ages["asha"]       // v == 0, ok == true
+v, ok := ages["ravi"]      // v == 0, ok == false  (not there)
+v, ok = ages["asha"]       // v == 0, ok == true   (there, and the value is 0)
 
 if _, exists := ages["asha"]; exists {
-	// the key is present
+	// the key is in the map
 }`
           ),
         ],
@@ -539,15 +669,19 @@ if _, exists := ages["asha"]; exists {
         id: "two-sum",
         title: "The model problem: Two Sum",
         blocks: [
-          p("Given a slice and a target, return the indices of two numbers that add to the target. The brute force tries every pair in O(n²)."),
-          p("Look at one number `n`. The partner it needs is `target - n`. If we have already seen that partner, we are done. So as we scan, we store every number with its index. For each new number, we ask the map whether its partner is there."),
+          p(
+            "You get a slice of numbers and a target. Return the positions of two numbers that add up to the target. The slow way tries every pair, which is O(n²)."
+          ),
+          p(
+            "Look at one number `n`. Which partner does it need? `target - n`. If we already met that partner earlier, we are done. So as we walk through the slice, we write every number into a map together with its position. For each new number, we simply ask the map: 'is my partner in there?'"
+          ),
           code(
             `
 func twoSum(nums []int, target int) []int {
-	seen := map[int]int{} // value -> index
+	seen := map[int]int{} // number -> position where we saw it
 	for i, n := range nums {
 		if j, ok := seen[target-n]; ok {
-			return []int{j, i}
+			return []int{j, i} // the partner was seen earlier at j
 		}
 		seen[n] = i
 	}
@@ -557,27 +691,30 @@ func twoSum(nums []int, target int) []int {
           ),
           trace(
             "nums = [2, 7, 11, 15], target = 9",
-            ["i", "n", "Partner needed", "In map?", "Map afterwards"],
+            ["i", "n", "Partner needed", "In the map?", "Map afterwards"],
             [
               ["0", "2", "7", "no", "{2: 0}"],
-              ["1", "7", "2", "yes, at index 0", "return [0, 1]"],
+              ["1", "7", "2", "yes, at position 0", "return [0, 1]"],
             ]
           ),
-          warn("Check before you store", "We look up the partner before inserting the current number. If we inserted first, a number could pair with itself, for example target 6 and a single 3."),
+          warn(
+            "Look first, then write",
+            "We look for the partner before we put the current number in the map. If we wrote first, a number could pair with itself. Example: target 6 and a single 3 would wrongly give an answer."
+          ),
         ],
       },
       {
         id: "sets-and-counts",
-        title: "Sets and frequency maps",
+        title: "Sets and counters",
         blocks: [
-          p("Two shapes of map appear constantly, and both have names."),
+          p("Two kinds of maps are so common that they have their own names."),
           list([
-            "A set answers 'have I seen this?'. In Go use `map[T]struct{}` (empty struct takes no memory) or `map[T]bool` if you prefer readability.",
-            "A frequency map answers 'how many times?'. The value is a count, and `freq[x]++` works even for the first time because a missing key starts at 0.",
+            "A set answers 'have I seen this before?'. In Go you can use `map[T]struct{}` (an empty struct uses no memory) or `map[T]bool` (easier to read).",
+            "A counter (also called a frequency map) answers 'how many times?'. The value is a count. `freq[x]++` works even the first time, because a missing key starts at 0.",
           ]),
           code(
             `
-// Set: does the slice contain a duplicate?
+// Set: does the slice have a repeated number?
 func containsDuplicate(nums []int) bool {
 	seen := map[int]struct{}{}
 	for _, n := range nums {
@@ -589,15 +726,16 @@ func containsDuplicate(nums []int) bool {
 	return false
 }
 
-// Frequency: are two lowercase words anagrams?
+// Counter: are two words anagrams? (same letters, different order)
+// This version expects only lowercase letters a to z.
 func isAnagram(s, t string) bool {
 	if len(s) != len(t) {
 		return false
 	}
-	var count [26]int
+	var count [26]int // one counter for each letter
 	for i := 0; i < len(s); i++ {
-		count[s[i]-'a']++
-		count[t[i]-'a']--
+		count[s[i]-'a']++ // letters of s add one
+		count[t[i]-'a']-- // letters of t remove one
 	}
 	for _, c := range count {
 		if c != 0 {
@@ -606,9 +744,11 @@ func isAnagram(s, t string) bool {
 	}
 	return true
 }`,
-            "For a small fixed alphabet, an array of counters is faster and simpler than a map."
+            "When there are only a few possible keys (like 26 letters), a plain array of counters is simpler and faster than a map."
           ),
-          p("Arrays in Go can be used as map keys because they are comparable. That gives a neat way to group words that are anagrams of each other: count the letters, and use the count array as the key."),
+          p(
+            "In Go, an array can be used as a map key, but a slice cannot. This gives a neat trick for grouping anagrams: count the letters of each word, and use that array of counts as the key. Words with the same letters get the same key."
+          ),
           code(
             `
 func groupAnagrams(words []string) [][]string {
@@ -634,16 +774,20 @@ func groupAnagrams(words []string) [][]string {
         id: "prefix-sums",
         title: "Prefix sums with a map",
         blocks: [
-          p("Task: count the contiguous subarrays whose sum equals k. A prefix sum is the total of all numbers from the start up to a position. The sum of the subarray between two positions is the difference of two prefix sums."),
-          p("So while scanning, if the current prefix is `prefix`, any earlier prefix equal to `prefix - k` marks the start of a subarray that sums to `k`. We keep a frequency map of earlier prefixes, and the number of matches is the count of such starts."),
+          p(
+            "Task: count the groups of neighbouring numbers whose sum is exactly k. First, an idea. A prefix sum is the total of all numbers from the start up to some position. The sum of a group in the middle equals one prefix sum minus an earlier prefix sum."
+          ),
+          p(
+            "So while walking through the slice, suppose our current prefix is `prefix`. If an earlier prefix equals `prefix - k`, then the numbers after that earlier spot, up to here, add up to exactly `k`. We keep a counter map of all earlier prefixes. The number of matches in the map is the number of groups that end here."
+          ),
           code(
             `
 func subarraySum(nums []int, k int) int {
 	count, prefix := 0, 0
-	seen := map[int]int{0: 1} // the empty prefix has sum 0
+	seen := map[int]int{0: 1} // before we start, the prefix is 0 (seen once)
 	for _, n := range nums {
 		prefix += n
-		count += seen[prefix-k]
+		count += seen[prefix-k] // how many earlier prefixes match?
 		seen[prefix]++
 	}
 	return count
@@ -655,11 +799,18 @@ func subarraySum(nums []int, k int) int {
             ["n", "prefix", "Earlier prefixes equal to prefix - 3", "count"],
             [
               ["1", "1", "-2: none", "0"],
-              ["2", "3", "0: one (the empty prefix)", "1  ([1, 2])"],
-              ["3", "6", "3: one", "2  ([3])"],
+              [
+                "2",
+                "3",
+                "0: one (the start, before any number)",
+                "1  (the group [1, 2])",
+              ],
+              ["3", "6", "3: one", "2  (the group [3])"],
             ]
           ),
-          p("Seeding the map with `{0: 1}` is the detail beginners forget. It represents the empty prefix, which is what lets a subarray that starts at index 0 be counted."),
+          p(
+            "The part beginners forget is the starting value `{0: 1}`. It stands for 'before we took any number, the prefix was 0'. Without it, groups that begin at the very first number would never be counted."
+          ),
         ],
       },
       {
@@ -667,33 +818,36 @@ func subarraySum(nums []int, k int) int {
         title: "Traps to know",
         blocks: [
           list([
-            "Writing to a nil map panics. Create maps with `make(map[K]V)` or a literal before writing.",
-            "Iteration order is random on purpose. If the output order matters, collect the keys and sort them.",
-            "Keys must be comparable: ints, strings, structs and arrays work, slices and maps do not.",
-            "A map costs memory. It is the right tool when it avoids a repeated scan, not a default.",
+            "Writing into a nil map crashes your program (a panic). Create the map first with `make(map[K]V)` or a literal like `map[string]int{}`.",
+            "The order you get when looping over a map is random, on purpose. If you need an order, collect the keys and sort them.",
+            "Keys must be comparable: numbers, strings, structs and arrays work. Slices and maps do not.",
+            "A map uses memory. Use it when it saves you from searching again and again, not by habit.",
           ]),
         ],
       },
     ],
     takeaways: [
-      "A map remembers earlier work so later work is one lookup instead of one scan.",
-      "State the key and value before coding.",
-      "Use comma-ok whenever zero could be a real stored value.",
-      "Sets answer 'seen it?', frequency maps answer 'how many?', and prefix sums plus a map count subarrays.",
-      "Look up before you insert when a number could pair with itself.",
+      "A map remembers earlier work, so later work is one lookup instead of one long search.",
+      "Say the key and the value before you code.",
+      "Use comma-ok whenever 0 could be a real stored value.",
+      "A set answers 'seen it?', a counter answers 'how many?', and prefix sums with a map count groups.",
+      "Look first, then write, when a number could pair with itself.",
     ],
     exercises: [
       {
-        prompt: "Find the first non-repeating character in a string and return its index, or -1.",
-        hint: "Build a frequency map in the first pass, then scan again to find the first character with count 1.",
+        prompt:
+          "Find the first letter in a string that appears only once, and return its position (or -1).",
+        hint: "First pass: count every letter. Second pass: find the first letter whose count is 1.",
       },
       {
-        prompt: "Return the length of the longest consecutive sequence in an unsorted slice in O(n).",
-        hint: "Put everything in a set. Only start counting from numbers whose predecessor `n-1` is not in the set.",
+        prompt:
+          "In an unsorted slice, find the length of the longest run of consecutive numbers (like 4, 5, 6, 7) in O(n).",
+        hint: "Put all numbers in a set. Only start counting from a number whose previous number `n-1` is NOT in the set.",
       },
       {
-        prompt: "Why does `subarraySum` need `seen := map[int]int{0: 1}`? Test it with nums = [3], k = 3.",
-        hint: "Trace the code with and without the seed value.",
+        prompt:
+          "Why does `subarraySum` need `seen := map[int]int{0: 1}`? Test it with nums = [3] and k = 3.",
+        hint: "Trace the code twice: once with the starting value, once without it.",
       },
     ],
   },
@@ -703,104 +857,128 @@ func subarraySum(nums []int, k int) int {
     id: "week-3",
     title: "Stacks, Queues and Linked Lists",
     subtitle:
-      "Three structures defined by the order in which things come out.",
+      "Three structures that are defined by one thing: which item comes out first.",
     minutes: 40,
     outcomes: [
-      "Choose between a stack and a queue from the removal order a problem needs",
-      "Implement both on top of a Go slice",
-      "Reverse and merge linked lists without losing nodes",
-      "Detect a cycle with slow and fast pointers",
+      "Choose between a stack and a queue by asking which item you need next",
+      "Build both using a Go slice",
+      "Reverse and merge linked lists without losing any node",
+      "Find a loop in a linked list with a slow and a fast pointer",
     ],
     sections: [
       {
         id: "stack",
         title: "Stacks: last in, first out",
         blocks: [
-          p("A stack is like a pile of plates. You add to the top, and you can only take from the top, so the plate you added last is the first one out. The two operations are push and pop, and both are O(1)."),
-          p("In Go a slice is a perfectly good stack. Pushing is `append`, and popping is re-slicing to drop the last element."),
+          p(
+            "A stack is like a pile of plates. You put a plate on top, and you can only take a plate from the top. So the plate you put last is the first one you take. There are two actions: push (put on top) and pop (take from the top). Both are O(1)."
+          ),
+          p(
+            "In Go, a slice makes a perfect stack. Push is `append`. Pop is cutting off the last item."
+          ),
           code(
             `
 stack := []int{}
 stack = append(stack, 1)            // push 1
 stack = append(stack, 2)            // push 2
-top := stack[len(stack)-1]          // peek: 2
-stack = stack[:len(stack)-1]        // pop`
+top := stack[len(stack)-1]          // peek (look at the top): 2
+stack = stack[:len(stack)-1]        // pop (remove the top)`
           ),
-          p("A stack is the right tool when the thing you need to deal with next is the thing you saw most recently and have not finished yet. The classic example is matching brackets: the next closing bracket must match the latest opening bracket still open."),
+          p(
+            "Use a stack when the thing you must handle next is the newest thing that is not finished yet. The classic example is matching brackets. Each closing bracket must match the most recent opening bracket that is still open."
+          ),
           code(
             `
 func isValid(s string) bool {
-	pairs := map[byte]byte{')': '(', ']': '[', '}': '{'}
+	pairs := map[byte]byte{')': '(', ']': '[', '}': '{'} // closer -> its opener
 	stack := make([]byte, 0, len(s))
 	for i := 0; i < len(s); i++ {
 		c := s[i]
 		if open, isCloser := pairs[c]; isCloser {
 			if len(stack) == 0 || stack[len(stack)-1] != open {
-				return false
+				return false // no opener, or the wrong opener
 			}
-			stack = stack[:len(stack)-1]
+			stack = stack[:len(stack)-1] // matched: remove the opener
 		} else {
-			stack = append(stack, c)
+			stack = append(stack, c) // an opener: push it
 		}
 	}
-	return len(stack) == 0
+	return len(stack) == 0 // all openers must be closed
 }`,
             "O(n) time, O(n) space."
           ),
           trace(
-            "s = \"([)]\"",
-            ["Char", "Action", "Stack"],
+            's = "([)]"',
+            ["Character", "What happens", "Stack afterwards"],
             [
-              ["(", "push", "["],
-              ["[", "push", "[ (, ["],
-              [")", "top is [, which does not match (, so return false", "invalid"],
-            ].map((r) => (r.length === 3 ? r : r))
+              ["(", "opener, push it", "("],
+              ["[", "opener, push it", "( ["],
+              [
+                ")",
+                "closer. The top is [, but we need (. No match, so return false",
+                "invalid",
+              ],
+            ]
           ),
-          warn("Check emptiness before you look", "Reading `stack[len(stack)-1]` on an empty stack panics. Check `len(stack) == 0` first, and at the end make sure the stack is empty, or you will accept '((('."),
+          warn(
+            "Check if it is empty before you look",
+            "Reading `stack[len(stack)-1]` on an empty stack crashes your program. Always check `len(stack) == 0` first. At the end, also check that the stack is empty, or the text '(((' would be accepted."
+          ),
         ],
       },
       {
         id: "queue",
         title: "Queues: first in, first out",
         blocks: [
-          p("A queue is a line at a shop. New people join the back and the person who has waited longest leaves from the front. The first thing in is the first thing out. Queues are the engine of breadth-first search, which you will use in the graph chapter."),
-          p("A simple Go queue is a slice plus a `head` index. Instead of cutting elements off the front, which can keep old data alive, you just advance the index."),
+          p(
+            "A queue is a line at a shop. New people join at the back. The person who has waited longest leaves from the front. First in, first out. Queues power breadth-first search, which you will use in the graph chapter."
+          ),
+          p(
+            "A simple Go queue is a slice plus a number called `head` that points to the front. Instead of cutting items off the front, we just move `head` forward."
+          ),
           code(
             `
 queue := []int{start}
 for head := 0; head < len(queue); head++ {
-	node := queue[head]
-	// process node, then add new work to the back:
+	node := queue[head] // the person at the front of the line
+	// handle node, then add new work to the back:
 	// queue = append(queue, next)
 }`,
-            "The loop condition is re-checked every iteration, so appended items are visited too."
+            "The loop re-checks len(queue) every time, so items added during the loop are also visited."
           ),
-          tip("How to choose", "Ask which item you need next. The newest unfinished item means a stack. The oldest waiting item means a queue. Undo, nested structure and backtracking are stacks. Level by level processing and shortest steps are queues."),
+          tip(
+            "How to choose",
+            "Ask: which item do I need next? The newest unfinished one means a stack. The oldest waiting one means a queue. Undo, nested things and backtracking use stacks. Going level by level and finding the fewest steps use queues."
+          ),
         ],
       },
       {
         id: "linked-lists",
         title: "Linked lists and the pointer dance",
         blocks: [
-          p("A linked list stores each value in a node together with a pointer to the next node. The nodes can be anywhere in memory. You cannot jump to the k-th node, you have to walk k steps from the head, so access is O(k). In exchange, if you already hold a pointer to a place, rewiring the links there takes O(1)."),
+          p(
+            "A linked list is like a treasure hunt. Each clue (a node) holds a value and tells you where the next clue is (a pointer). The nodes can be anywhere in memory. You cannot jump straight to the 5th node. You must start at the head and walk 5 steps. So reaching the k-th node costs O(k). The good part: if you are already standing at a spot, changing the links there costs only O(1)."
+          ),
           code(
             `
 type ListNode struct {
 	Val  int
-	Next *ListNode
+	Next *ListNode // points to the next node, or nil at the end
 }`
           ),
-          p("Almost every linked-list bug is a pointer you overwrote before saving what it pointed to. Reversal shows the discipline needed. Use three bookmarks: `prev` (the part already reversed), `curr` (the node being fixed), and `next` (saved before you change anything)."),
+          p(
+            "Nearly every linked-list bug has the same cause: you changed a pointer before saving where it was pointing. Reversing a list shows the right habit. Use three bookmarks: `prev` (the part already reversed), `curr` (the node we are fixing now), and `next` (saved before we change anything)."
+          ),
           code(
             `
 func reverseList(head *ListNode) *ListNode {
 	var prev *ListNode
 	curr := head
 	for curr != nil {
-		next := curr.Next // 1. save the rest of the list
-		curr.Next = prev  // 2. point backwards
-		prev = curr       // 3. advance prev
-		curr = next       // 4. advance curr
+		next := curr.Next // 1. save the rest of the list first
+		curr.Next = prev  // 2. turn this arrow backwards
+		prev = curr       // 3. move prev forward
+		curr = next       // 4. move curr forward
 	}
 	return prev
 }`,
@@ -808,21 +986,23 @@ func reverseList(head *ListNode) *ListNode {
           ),
           trace(
             "List 1 → 2 → 3",
-            ["Step", "prev", "curr", "Result of rewiring"],
+            ["Step", "prev", "curr", "The list after rewiring"],
             [
               ["start", "nil", "1", ""],
               ["1", "1", "2", "1 → nil"],
               ["2", "2", "3", "2 → 1 → nil"],
-              ["3", "3", "nil", "3 → 2 → 1 → nil, return prev"],
+              ["3", "3", "nil", "3 → 2 → 1 → nil, so return prev"],
             ]
           ),
           h("The dummy node trick"),
-          p("When you build a new list, the first node is a special case because there is no previous node to attach it to. A dummy node removes the special case: attach everything after the dummy and return `dummy.Next` at the end."),
+          p(
+            "When you build a new list, the first node is awkward, because there is no earlier node to attach it to. A dummy node solves this. It is a fake node at the start. You attach everything after it, and at the end you return `dummy.Next`, which skips the fake node."
+          ),
           code(
             `
 func mergeTwoLists(a, b *ListNode) *ListNode {
-	dummy := &ListNode{}
-	tail := dummy
+	dummy := &ListNode{} // fake first node
+	tail := dummy        // tail is where we attach the next node
 	for a != nil && b != nil {
 		if a.Val <= b.Val {
 			tail.Next = a
@@ -834,7 +1014,7 @@ func mergeTwoLists(a, b *ListNode) *ListNode {
 		tail = tail.Next
 	}
 	if a != nil {
-		tail.Next = a
+		tail.Next = a // one list is finished: attach what is left of the other
 	} else {
 		tail.Next = b
 	}
@@ -843,7 +1023,9 @@ func mergeTwoLists(a, b *ListNode) *ListNode {
             "Merges two sorted lists in O(n + m) time and O(1) extra space."
           ),
           h("Slow and fast pointers"),
-          p("To detect a cycle, move one pointer one step at a time and another two steps at a time. If there is a loop, the fast one eventually laps the slow one and they meet, like two runners on a track. If there is no loop, the fast one reaches the end."),
+          p(
+            "How do you find out if a list has a loop? Use two runners. The slow one moves one step at a time. The fast one moves two steps. If there is a loop, the fast runner will catch up with the slow runner, like two people running on a round track. If there is no loop, the fast runner simply reaches the end."
+          ),
           code(
             `
 func hasCycle(head *ListNode) bool {
@@ -852,36 +1034,42 @@ func hasCycle(head *ListNode) bool {
 		slow = slow.Next
 		fast = fast.Next.Next
 		if slow == fast {
-			return true
+			return true // they met, so there is a loop
 		}
 	}
 	return false
 }`,
             "O(n) time, O(1) space. The same idea finds the middle of a list."
           ),
-          warn("Always handle nil", "An empty list is `head == nil`. Check for it, and test with one and two nodes. Every `x.Next.Next` needs a check that `x` and `x.Next` are not nil first."),
+          warn(
+            "Always think about nil",
+            "An empty list is `head == nil`. Check for it, and test lists with one and two nodes. Before you write `x.Next.Next`, make sure that `x` and `x.Next` are not nil."
+          ),
         ],
       },
     ],
     takeaways: [
-      "Stack: newest unfinished item first. Queue: oldest waiting item first.",
-      "A Go slice is enough for both. Use a head index for a queue.",
-      "In linked lists, save the next pointer before you change a link.",
-      "A dummy node removes the empty-list special case when building a list.",
-      "Slow and fast pointers find cycles and middles in O(1) space.",
+      "Stack: the newest unfinished item first. Queue: the oldest waiting item first.",
+      "A Go slice is enough for both. Use a head number for the queue.",
+      "In a linked list, save the next pointer before you change any link.",
+      "A dummy node removes the special case of an empty list when building a new list.",
+      "Slow and fast pointers find loops and middles using almost no extra memory.",
     ],
     exercises: [
       {
-        prompt: "Implement a `MinStack` with push, pop and getMin all in O(1).",
-        hint: "Store, with each element, the smallest value at or below it. Or keep a second stack of minimums.",
+        prompt:
+          "Build a `MinStack` where push, pop and getMin (the smallest value) are all O(1).",
+        hint: "With each item, also store the smallest value at or below it. Or keep a second stack of minimums.",
       },
       {
-        prompt: "Find the middle node of a linked list using slow and fast pointers.",
+        prompt:
+          "Find the middle node of a linked list using a slow and a fast pointer.",
         hint: "When `fast` reaches the end, where is `slow`? Try lists with an odd and an even number of nodes.",
       },
       {
-        prompt: "Remove the n-th node from the end of a list in one pass.",
-        hint: "Start two pointers with a gap of n nodes between them, and use a dummy node in case the head is removed.",
+        prompt:
+          "Remove the n-th node from the end of a list, going through the list only once.",
+        hint: "Start two pointers with a gap of n nodes between them. Use a dummy node in case the head must be removed.",
       },
     ],
   },
@@ -891,20 +1079,22 @@ func hasCycle(head *ListNode) bool {
     id: "week-4",
     title: "Trees and Heaps",
     subtitle:
-      "Recursion on branching structures, level-by-level traversal, and a container that always knows its smallest item.",
+      "Solve problems on branching shapes using recursion, visit them level by level, and use a container that always knows its smallest item.",
     minutes: 45,
     outcomes: [
-      "Write recursive tree functions from a clear statement of what they return",
-      "Produce pre-order, in-order, post-order and level-order traversals",
-      "Use the binary search tree property to validate or search a tree",
-      "Solve top-k problems with Go's container/heap",
+      "Write a recursive tree function after saying clearly what it returns",
+      "Print a tree in pre-order, in-order, post-order and level-order",
+      "Use the binary search tree rule to check or search a tree",
+      "Solve 'top k' problems with Go's container/heap",
     ],
     sections: [
       {
         id: "trees",
-        title: "Trees and recursive thinking",
+        title: "Trees and thinking recursively",
         blocks: [
-          p("A tree is a structure where each node has some children and there are no cycles. In a binary tree every node has at most two children, called left and right."),
+          p(
+            "A tree is like a family tree or a folder structure. It starts at one node called the root. Each node can have children below it. There are no loops. In a binary tree, every node has at most two children, called left and right."
+          ),
           code(
             `
 type TreeNode struct {
@@ -913,14 +1103,18 @@ type TreeNode struct {
 	Right *TreeNode
 }`
           ),
-          p("Trees are naturally recursive: the left child is itself the root of a smaller tree, and so is the right child. That suggests a recipe for nearly every tree problem."),
+          p(
+            "Recursion means a function that calls itself on a smaller version of the problem. Trees fit this perfectly: the left child is the root of a smaller tree, and so is the right child. This gives a recipe that works for almost every tree problem."
+          ),
           olist([
-            "Decide exactly what your function returns for a tree rooted at `node`.",
-            "Handle the base case: `node == nil`.",
-            "Trust the function to be correct on the left and right subtrees.",
-            "Combine those two answers with the current node to produce your answer.",
+            "Decide exactly what your function returns for the tree that starts at `node`.",
+            "Handle the base case: `node == nil` (an empty tree).",
+            "Trust that your function gives the right answer for the left and right subtrees.",
+            "Combine those two answers with the current node to build your answer.",
           ]),
-          p("Take the depth of a tree. For nil the depth is 0. For any other node, it is one more than the deeper of its two subtrees."),
+          p(
+            "Example: the depth of a tree. For an empty tree, the depth is 0. For any other node, the depth is 1 plus the bigger depth of its two subtrees."
+          ),
           code(
             `
 func maxDepth(node *TreeNode) int {
@@ -929,10 +1123,10 @@ func maxDepth(node *TreeNode) int {
 	}
 	return 1 + max(maxDepth(node.Left), maxDepth(node.Right))
 }`,
-            "O(n) time because every node is visited once. O(h) stack space, where h is the height."
+            "O(n) time, because each node is visited once. O(h) memory for waiting calls, where h is the height of the tree."
           ),
           trace(
-            "Tree: 1 has children 2 and 3",
+            "Tree: node 1 has children 2 and 3",
             ["Call", "Returns"],
             [
               ["maxDepth(nil)", "0"],
@@ -941,19 +1135,26 @@ func maxDepth(node *TreeNode) int {
               ["maxDepth(1)", "1 + max(1, 1) = 2"],
             ]
           ),
-          idea("Write down what the function returns", "Most tree bugs come from not being clear on this. 'maxDepth returns the number of nodes on the longest path from this node down to a leaf.' Once that sentence is written, the code almost writes itself."),
-          p("The height h of a tree matters for cost. A balanced tree has height about log n. A tree that is a long chain has height n, and then recursion can use O(n) stack space."),
+          idea(
+            "Write down what the function returns",
+            "Most tree bugs come from not being clear about this. Say it in one sentence: 'maxDepth returns the number of nodes on the longest path from this node down to a leaf.' Once you have that sentence, the code almost writes itself."
+          ),
+          p(
+            "The height h of the tree matters. A well-balanced tree has height about log n. A tree that is one long chain has height n, and then recursion uses O(n) memory."
+          ),
         ],
       },
       {
         id: "dfs-traversals",
         title: "Depth-first traversals",
         blocks: [
-          p("A traversal visits every node once. In depth-first traversal you go all the way down one branch before returning. The three standard orders differ only in when you handle the current node compared with its children."),
+          p(
+            "A traversal means visiting every node once. In a depth-first traversal, you go all the way down one branch before coming back. There are three standard orders. They differ only in when you handle the current node, compared with its children."
+          ),
           list([
-            "Pre-order: node, left, right. Useful to copy a tree.",
-            "In-order: left, node, right. On a binary search tree this yields values in sorted order.",
-            "Post-order: left, right, node. Useful when a node needs its children's results first, like computing sizes.",
+            "Pre-order: node, then left, then right. Useful for copying a tree.",
+            "In-order: left, then node, then right. On a binary search tree, this gives the values in sorted order.",
+            "Post-order: left, then right, then node. Useful when a node needs its children's answers first, like computing sizes.",
           ]),
           code(
             `
@@ -962,14 +1163,14 @@ func inorder(node *TreeNode, out *[]int) {
 		return
 	}
 	inorder(node.Left, out)
-	*out = append(*out, node.Val)
+	*out = append(*out, node.Val) // handle the node between left and right
 	inorder(node.Right, out)
 }`,
-            "Move the append line before or after the two calls to get pre-order or post-order."
+            "Move the append line before the two calls for pre-order, or after them for post-order."
           ),
           trace(
-            "Tree: 1 → left 2 (which has left child 4), right 3",
-            ["Order", "Visited"],
+            "Tree: 1 has left child 2 (which has left child 4) and right child 3",
+            ["Order", "Nodes visited"],
             [
               ["Pre-order", "1, 2, 4, 3"],
               ["In-order", "4, 2, 1, 3"],
@@ -983,7 +1184,9 @@ func inorder(node *TreeNode, out *[]int) {
         id: "bfs-levels",
         title: "Level-order traversal with a queue",
         blocks: [
-          p("Level-order visits all nodes at depth 0, then all at depth 1, and so on. This is breadth-first search, and it uses a queue. The trick for grouping by level is to record the queue's size at the start of each round. Exactly that many nodes belong to the current level."),
+          p(
+            "Level-order visits depth 0 first, then depth 1, then depth 2, and so on, like reading a tree row by row. This is called breadth-first search, and it uses a queue. To group nodes by level, note the size of the queue at the start of each round. Exactly that many nodes belong to the current level."
+          ),
           code(
             `
 func levelOrder(root *TreeNode) [][]int {
@@ -993,7 +1196,7 @@ func levelOrder(root *TreeNode) [][]int {
 	var result [][]int
 	queue := []*TreeNode{root}
 	for len(queue) > 0 {
-		size := len(queue)
+		size := len(queue) // how many nodes are on this level
 		level := make([]int, 0, size)
 		for i := 0; i < size; i++ {
 			node := queue[0]
@@ -1010,24 +1213,31 @@ func levelOrder(root *TreeNode) [][]int {
 	}
 	return result
 }`,
-            "O(n) time, O(w) space where w is the widest level."
+            "O(n) time, O(w) memory where w is the widest level."
           ),
-          tip("DFS or BFS?", "Use depth-first for questions about paths, heights and combining subtree answers. Use breadth-first when the question is about levels, the nearest node, or the fewest steps."),
+          tip(
+            "DFS or BFS?",
+            "Use depth-first for questions about paths, heights, and combining answers from subtrees. Use breadth-first when the question is about levels, the nearest node, or the fewest steps."
+          ),
         ],
       },
       {
         id: "bst",
         title: "Binary search trees",
         blocks: [
-          p("A binary search tree (BST) has one extra rule: for every node, everything in its left subtree is smaller and everything in its right subtree is larger. That rule lets you search by discarding half the tree at each step: go left if the target is smaller, right if it is larger. On a balanced tree that is O(log n)."),
-          p("A common mistake when validating a BST is to compare each node only with its own children. That misses cases where a deep node breaks a rule set by a distant ancestor. The right way is to pass down the allowed range for each node."),
+          p(
+            "A binary search tree (BST) has one extra rule. For every node, everything in its left subtree is smaller, and everything in its right subtree is bigger. This rule lets you search fast: if the target is smaller, go left. If it is bigger, go right. You throw away half of the tree each time. In a balanced tree this is O(log n)."
+          ),
+          p(
+            "A common mistake when checking a BST is to compare each node only with its own children. That misses cases where a node deep down breaks a rule set by a faraway ancestor. The right way is to pass down the range of values that each node is allowed to have."
+          ),
           code(
             `
 func isValidBST(root *TreeNode) bool {
 	return valid(root, math.MinInt, math.MaxInt)
 }
 
-// valid reports whether every value in the subtree lies strictly in (lo, hi).
+// valid checks that every value in this subtree is strictly between lo and hi.
 func valid(n *TreeNode, lo, hi int) bool {
 	if n == nil {
 		return true
@@ -1037,7 +1247,11 @@ func valid(n *TreeNode, lo, hi int) bool {
 	}
 	return valid(n.Left, lo, n.Val) && valid(n.Right, n.Val, hi)
 }`,
-            "Going left tightens the upper bound; going right tightens the lower bound."
+            "Going left makes the upper limit smaller. Going right makes the lower limit bigger."
+          ),
+          warn(
+            "Very extreme values",
+            "This version wrongly rejects a node whose value equals `math.MinInt` or `math.MaxInt`, because the limits are compared strictly. For normal practice problems this never matters. To be fully safe, pass the limits as `*int` and use `nil` to mean 'no limit yet'."
           ),
         ],
       },
@@ -1045,8 +1259,12 @@ func valid(n *TreeNode, lo, hi int) bool {
         id: "heaps",
         title: "Heaps and top-k",
         blocks: [
-          p("A heap is a container where the smallest item (a min-heap) or the largest item (a max-heap) is always instantly available. Reading it is O(1). Adding or removing is O(log n). It is perfect when you repeatedly need 'the best remaining item' but do not need everything sorted."),
-          p("Go gives you the algorithm in `container/heap`, and you supply the data type by implementing five methods."),
+          p(
+            "A heap is a container that always keeps the smallest item (a min-heap) or the biggest item (a max-heap) ready for you at the top. Looking at the top is O(1). Adding or removing is O(log n). Use a heap when you keep needing 'the best item left' but you do not need everything sorted."
+          ),
+          p(
+            "Go already has the heap algorithm in `container/heap`. You only provide the data type, with five small methods."
+          ),
           code(
             `
 import "container/heap"
@@ -1054,7 +1272,7 @@ import "container/heap"
 type IntHeap []int
 
 func (h IntHeap) Len() int           { return len(h) }
-func (h IntHeap) Less(i, j int) bool { return h[i] < h[j] } // min-heap
+func (h IntHeap) Less(i, j int) bool { return h[i] < h[j] } // smaller first = min-heap
 func (h IntHeap) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
 
 func (h *IntHeap) Push(x any) { *h = append(*h, x.(int)) }
@@ -1065,10 +1283,12 @@ func (h *IntHeap) Pop() any {
 	*h = old[:n-1]
 	return x
 }`,
-            "Change Less to h[i] > h[j] for a max-heap. Always call heap.Push and heap.Pop, not the methods directly."
+            "Change Less to h[i] > h[j] to get a max-heap. Always call heap.Push and heap.Pop, never the Push and Pop methods directly."
           ),
           h("The top-k pattern"),
-          p("To find the k-th largest value, keep a min-heap that holds at most k values. Every time it grows past k, pop the smallest. What remains are the k largest values seen, and the smallest among them, sitting at the top, is the k-th largest."),
+          p(
+            "To find the k-th biggest number, keep a min-heap that holds at most k numbers. Each time it holds more than k, remove the smallest one. What is left are the k biggest numbers you have seen. The smallest of those, sitting at the top, is the k-th biggest."
+          ),
           code(
             `
 func findKthLargest(nums []int, k int) int {
@@ -1076,48 +1296,58 @@ func findKthLargest(nums []int, k int) int {
 	for _, n := range nums {
 		heap.Push(h, n)
 		if h.Len() > k {
-			heap.Pop(h)
+			heap.Pop(h) // throw out the smallest
 		}
 	}
-	return (*h)[0]
+	return (*h)[0] // the top is the k-th largest
 }`,
-            "O(n log k) time, O(k) space. Much better than sorting when k is small."
+            "O(n log k) time, O(k) space. Much better than sorting everything when k is small."
           ),
           trace(
             "nums = [3, 2, 1, 5, 6, 4], k = 2",
-            ["Added", "Heap after pop", "Note"],
+            ["Number added", "Heap after removing extras", "Note"],
             [
               ["3", "[3]", ""],
               ["2", "[2, 3]", ""],
-              ["1", "[2, 3]", "size 3 > 2, popped 1"],
-              ["5", "[3, 5]", "popped 2"],
-              ["6", "[5, 6]", "popped 3"],
-              ["4", "[5, 6]", "popped 4. Top is 5, the 2nd largest"],
+              [
+                "1",
+                "[2, 3]",
+                "size became 3, which is more than 2, so 1 was removed",
+              ],
+              ["5", "[3, 5]", "2 was removed"],
+              ["6", "[5, 6]", "3 was removed"],
+              ["4", "[5, 6]", "4 was removed. The top is 5, the 2nd biggest"],
             ]
           ),
-          warn("Min-heap for largest, max-heap for smallest", "It feels backwards. The heap holds your k current winners, and the top is the weakest winner, which is the one you must be able to remove quickly when a better candidate arrives."),
+          warn(
+            "Min-heap for the biggest, max-heap for the smallest",
+            "It feels backwards, but it makes sense. The heap holds your k current winners. The top is the weakest winner, which is exactly the one you need to remove quickly when a better candidate arrives."
+          ),
         ],
       },
     ],
     takeaways: [
-      "State what your recursive function returns, handle nil, trust the subtrees, then combine.",
-      "Pre, in and post-order differ only in when the node is handled.",
-      "Level-order uses a queue and the size-at-start-of-round trick.",
-      "Validate a BST with ranges, not just parent comparisons.",
-      "A heap of size k gives top-k in O(n log k).",
+      "For recursion on trees: say what the function returns, handle nil, trust the subtrees, then combine.",
+      "Pre, in and post-order differ only in when you handle the node.",
+      "Level-order uses a queue, and the size of the queue at the start of each round.",
+      "Check a BST with allowed ranges, not only with the parent.",
+      "A heap of size k solves 'top k' in O(n log k).",
     ],
     exercises: [
       {
-        prompt: "Write `invertTree` that swaps left and right children everywhere.",
-        hint: "Swap the two children of the current node, then recurse on both.",
+        prompt:
+          "Write `invertTree` that swaps the left and right child of every node.",
+        hint: "Swap the two children of the current node, then call the function on both children.",
       },
       {
-        prompt: "Return the values you would see standing on the right side of a binary tree, top to bottom.",
-        hint: "In level-order, which node in each level is last?",
+        prompt:
+          "Return the values you would see if you stood on the right side of a binary tree and looked at it, from top to bottom.",
+        hint: "In level-order, which node is the last one on each level?",
       },
       {
-        prompt: "Return the k points closest to the origin, using a heap.",
-        hint: "Use squared distance, and keep a max-heap of size k so you can drop the farthest.",
+        prompt:
+          "Return the k points closest to the origin (0, 0), using a heap.",
+        hint: "Use the squared distance (no square root needed). Keep a max-heap of size k so you can remove the farthest point.",
       },
     ],
   },
@@ -1127,21 +1357,26 @@ func findKthLargest(nums []int, k int) int {
     id: "week-5",
     title: "Graphs, DFS and BFS",
     subtitle:
-      "Nodes, edges and grids, and how to explore them without going in circles.",
-    minutes: 45,
+      "Dots and lines, grids, and two ways to explore them without walking in circles.",
+    minutes: 50,
     outcomes: [
-      "Represent a graph as an adjacency list",
-      "See a grid as a graph and write the neighbour loop",
-      "Write DFS to count components and BFS to find shortest paths",
-      "Explain when to mark a node visited",
+      "Store a graph as an adjacency list",
+      "See a grid as a graph and write the loop that visits the neighbours",
+      "Use DFS to count groups, and BFS to find shortest paths",
+      "Explain when to mark a node as visited",
+      "Order tasks that depend on each other, and detect a cycle while doing it",
     ],
     sections: [
       {
         id: "what-is-a-graph",
         title: "What a graph is",
         blocks: [
-          p("A graph is a set of nodes (also called vertices) and edges that connect pairs of nodes. Cities and roads, people and friendships, web pages and links, tasks and their dependencies are all graphs. Edges can be undirected (a friendship goes both ways) or directed (a link points one way), and they can carry weights such as distances."),
-          p("The most common representation is the adjacency list: for each node, a list of the nodes it connects to. Here is how you build one for an undirected graph with nodes numbered 0 to n-1."),
+          p(
+            "A graph is a set of dots, called nodes (or vertices), and lines between them, called edges. Cities and roads are a graph. People and friendships are a graph. Web pages and links are a graph. Tasks and the rules 'do this before that' are a graph too. Edges can be undirected (a friendship goes both ways) or directed (a link points one way only). They can also carry a weight, like the distance of a road."
+          ),
+          p(
+            "The most common way to store a graph is an adjacency list: for each node, a list of the nodes it connects to. Here is how to build one for an undirected graph whose nodes are numbered 0 to n-1."
+          ),
           code(
             `
 func buildGraph(n int, edges [][]int) [][]int {
@@ -1155,15 +1390,20 @@ func buildGraph(n int, edges [][]int) [][]int {
 }`,
             "For a directed graph, add only graph[a] = append(graph[a], b)."
           ),
-          p("The graph may be disconnected, meaning some nodes cannot reach others. Each separate piece is called a connected component. Your traversal has to start from every unvisited node, not just node 0."),
-          idea("A grid is a graph you do not have to build", "In a 2D grid every cell is a node, and its edges are the moves to its up, down, left and right neighbours. You never build a list. You just loop over four direction offsets and check the bounds."),
+          p(
+            "A graph can be disconnected, which means some nodes cannot reach other nodes. Each separate piece is called a connected component. So when you explore a graph, you must start from every node you have not visited yet, not only from node 0."
+          ),
+          idea(
+            "A grid is a graph you do not need to build",
+            "In a 2D grid, every cell is a node. Its edges go to the cells above, below, left and right. You do not need to build any list. You just loop over four direction steps and check that you stay inside the grid."
+          ),
           code(
             `
-dirs := [][2]int{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}
+dirs := [][2]int{{1, 0}, {-1, 0}, {0, 1}, {0, -1}} // down, up, right, left
 for _, d := range dirs {
 	nr, nc := r+d[0], c+d[1]
 	if nr < 0 || nc < 0 || nr >= rows || nc >= cols {
-		continue // outside the grid
+		continue // this step leaves the grid
 	}
 	// (nr, nc) is a valid neighbour
 }`
@@ -1174,8 +1414,12 @@ for _, d := range dirs {
         id: "dfs",
         title: "Depth-first search",
         blocks: [
-          p("DFS walks down one path as far as it can, then backs up and tries the next option, like exploring a maze by always taking the next unexplored corridor. It is usually written with recursion. The one thing that keeps it from looping forever is the visited marker: never enter a node you have already entered."),
-          p("The classic use is counting connected components. Here it is for the Number of Islands problem, where a grid of '1' (land) and '0' (water) contains islands, and an island is a group of connected land cells. We start a DFS from each unvisited land cell, and the DFS 'sinks' the whole island by turning it into water."),
+          p(
+            "DFS walks down one path as far as it can. When it gets stuck, it goes back and tries the next option. It is like exploring a maze by always taking the next unexplored corridor. You usually write it with recursion. The one thing that stops it from walking in circles forever is a visited mark: never enter a node you have already entered."
+          ),
+          p(
+            "A classic use is counting connected groups. Here it is for the problem Number of Islands. You get a grid of '1' (land) and '0' (water). An island is a group of land cells that touch each other. For each land cell we have not visited, we count one island and run DFS to 'sink' the whole island by turning it into water."
+          ),
           code(
             `
 func numIslands(grid [][]byte) int {
@@ -1187,9 +1431,9 @@ func numIslands(grid [][]byte) int {
 	var dfs func(r, c int)
 	dfs = func(r, c int) {
 		if r < 0 || c < 0 || r >= rows || c >= cols || grid[r][c] != '1' {
-			return
+			return // outside the grid, or not land
 		}
-		grid[r][c] = '0' // mark visited by sinking the cell
+		grid[r][c] = '0' // visited: sink this cell
 		dfs(r+1, c)
 		dfs(r-1, c)
 		dfs(r, c+1)
@@ -1200,25 +1444,35 @@ func numIslands(grid [][]byte) int {
 	for r := 0; r < rows; r++ {
 		for c := 0; c < cols; c++ {
 			if grid[r][c] == '1' {
-				count++
+				count++ // found a new island
 				dfs(r, c)
 			}
 		}
 	}
 	return count
 }`,
-            "O(rows × cols) time, because each cell is entered at most once, and O(rows × cols) stack in the worst case."
+            "O(rows × cols) time, because each cell is entered at most once. In the worst case the waiting calls also take O(rows × cols) memory."
           ),
-          warn("Declare recursive closures in two steps", "In Go, `dfs := func(...) { dfs(...) }` does not compile because dfs is not defined yet inside its own body. Write `var dfs func(r, c int)` first and then assign it."),
-          warn("Mark visited on entry", "Mark the cell as soon as you arrive, before recursing into neighbours. If you wait until after, two neighbours can enter each other forever."),
+          warn(
+            "Write recursive closures in two steps",
+            "In Go, `dfs := func(...) { dfs(...) }` does not compile, because `dfs` does not exist yet inside its own body. First write `var dfs func(r, c int)`, then assign it."
+          ),
+          warn(
+            "Mark as visited when you arrive",
+            "Mark the cell the moment you enter it, before you visit its neighbours. If you wait until later, two neighbours can keep sending each other back and forth forever."
+          ),
         ],
       },
       {
         id: "bfs",
         title: "Breadth-first search and shortest paths",
         blocks: [
-          p("BFS explores in rings: first the start node, then everything one step away, then everything two steps away, and so on. It uses a queue. Because it reaches nodes in order of distance, the first time BFS reaches a node is by a shortest route, as long as every edge counts as one step."),
-          p("Here BFS finds the fewest steps from the top-left to the bottom-right of a grid where 0 is open and 1 is a wall. The `dist` table does two jobs: it records the distance, and a value of -1 means 'not visited yet'."),
+          p(
+            "BFS explores in rings, like ripples on water. First the start node, then everything one step away, then everything two steps away, and so on. It uses a queue. Because it reaches nodes in order of distance, the first time BFS reaches a node is along a shortest route, as long as every edge counts as one step."
+          ),
+          p(
+            "Here BFS finds the fewest steps from the top-left to the bottom-right of a grid, where 0 is open and 1 is a wall. The `dist` table does two jobs: it stores the distance, and -1 means 'not visited yet'."
+          ),
           code(
             `
 func shortestPath(grid [][]int) int {
@@ -1231,7 +1485,7 @@ func shortestPath(grid [][]int) int {
 	for i := range dist {
 		dist[i] = make([]int, cols)
 		for j := range dist[i] {
-			dist[i][j] = -1
+			dist[i][j] = -1 // -1 means not visited yet
 		}
 	}
 
@@ -1250,9 +1504,9 @@ func shortestPath(grid [][]int) int {
 				continue
 			}
 			if grid[nr][nc] == 1 || dist[nr][nc] != -1 {
-				continue
+				continue // a wall, or already visited
 			}
-			dist[nr][nc] = dist[r][c] + 1 // mark when added, not when popped
+			dist[nr][nc] = dist[r][c] + 1 // mark it now, when we add it to the queue
 			queue = append(queue, [2]int{nr, nc})
 		}
 	}
@@ -1260,39 +1514,132 @@ func shortestPath(grid [][]int) int {
 }`,
             "O(rows × cols) time and space."
           ),
-          idea("Mark visited when you add to the queue", "If you mark a node only when you take it out, the same node can be added many times by different neighbours. Marking on entry to the queue keeps each node in it at most once, and it keeps the recorded distance the shortest one."),
+          idea(
+            "Mark as visited when you add to the queue",
+            "If you mark a node only when you take it out of the queue, the same node can be added many times by different neighbours. Marking when you add it keeps each node in the queue at most once, and the distance you stored is the shortest one."
+          ),
+          warn(
+            "Practice problem 1091 is slightly different",
+            "The code above moves in 4 directions and returns the number of moves. LeetCode's Shortest Path in Binary Matrix allows 8 directions (diagonals too) and counts cells, not moves, so its answer is the number of moves plus 1. Change the `dirs` list and the return value. The rest of the BFS stays the same."
+          ),
           trace(
             "DFS or BFS: which one?",
             ["The question asks for", "Use", "Why"],
             [
-              ["Number of regions, components, flood fill", "DFS (or BFS)", "You only need to visit everything once"],
-              ["Fewest steps, shortest path, nearest", "BFS", "It reaches nodes in order of distance"],
-              ["Does a path exist, explore all options", "DFS", "Simple recursion, backtracking friendly"],
-              ["Order tasks with dependencies", "BFS on in-degrees, or DFS", "Topological sort, covered in practice problems"],
+              [
+                "Number of regions or groups, flood fill",
+                "DFS (or BFS)",
+                "You only need to visit everything once",
+              ],
+              [
+                "Fewest steps, shortest path, nearest",
+                "BFS",
+                "It reaches nodes in order of distance",
+              ],
+              [
+                "Does a path exist, try all options",
+                "DFS",
+                "Simple recursion, good for backtracking",
+              ],
+              [
+                "Order tasks that depend on each other",
+                "BFS on in-degrees (or DFS)",
+                "Topological sort, explained in the next section",
+              ],
             ]
+          ),
+        ],
+      },
+      {
+        id: "topological-sort",
+        title: "Ordering tasks: topological sort",
+        blocks: [
+          p(
+            "Some problems come with rules like 'you must finish Algebra before Calculus', or 'build the library before the program that uses it'. These rules make a directed graph: an arrow from A to B means 'A must come before B'. The question is: can we put all the tasks in an order that follows every arrow? If there is a cycle (A needs B, and B needs A), no such order exists."
+          ),
+          p(
+            "Here is the idea. The in-degree of a node is the number of arrows pointing into it. In our problem, that is the number of things it is still waiting for. A node with in-degree 0 is free to start right now. So: take every free node and 'finish' it. That lowers the in-degree of everything it points to. Some of those become free. Repeat. This is BFS driven by in-degrees, and it is called Kahn's algorithm."
+          ),
+          code(
+            `
+func canFinish(numCourses int, prerequisites [][]int) bool {
+	graph := make([][]int, numCourses)
+	indegree := make([]int, numCourses)
+	for _, p := range prerequisites {
+		course, pre := p[0], p[1]
+		graph[pre] = append(graph[pre], course) // pre must come before course
+		indegree[course]++
+	}
+
+	queue := []int{}
+	for i, d := range indegree {
+		if d == 0 {
+			queue = append(queue, i) // free to start now
+		}
+	}
+
+	taken := 0
+	for head := 0; head < len(queue); head++ {
+		node := queue[head]
+		taken++
+		for _, next := range graph[node] {
+			indegree[next]--
+			if indegree[next] == 0 {
+				queue = append(queue, next) // it has become free
+			}
+		}
+	}
+	return taken == numCourses
+}`,
+            "O(V + E) time and space, where V is the number of courses and E is the number of prerequisites."
+          ),
+          trace(
+            "numCourses = 4, prerequisites = [[1,0],[2,1],[3,1]]",
+            [
+              "Course taken",
+              "In-degrees afterwards (courses 0, 1, 2, 3)",
+              "Queue afterwards",
+            ],
+            [
+              ["start", "0, 1, 1, 1", "[0]"],
+              ["0", "0, 0, 1, 1", "[0, 1]"],
+              ["1", "0, 0, 0, 0", "[0, 1, 2, 3]"],
+              ["2 and 3", "0, 0, 0, 0", "all 4 taken, so the answer is true"],
+            ]
+          ),
+          p(
+            "Now a cycle: `prerequisites = [[1,0],[0,1]]`. Both courses wait for each other, so both have in-degree 1. The starting queue is empty, and `taken` stays 0. Since 0 is not equal to 2, the answer is false. Nodes that sit on a cycle never reach in-degree 0, so they are never taken."
+          ),
+          idea(
+            "The count tells you if there is a cycle",
+            "You do not need a separate cycle check. If the number of nodes you managed to take is smaller than the number of nodes in the graph, the missing ones are stuck behind a cycle."
           ),
         ],
       },
     ],
     takeaways: [
-      "A graph is nodes plus edges. Store it as an adjacency list, or treat a grid as an implicit graph.",
-      "Graphs can be disconnected, so start a traversal from every unvisited node.",
-      "DFS follows a path deeply and is natural with recursion. BFS goes in rings and uses a queue.",
+      "A graph is nodes plus edges. Store it as an adjacency list, or treat a grid as a graph without building it.",
+      "A graph can be in separate pieces, so start exploring from every node you have not visited.",
+      "DFS goes deep along one path and fits recursion. BFS goes in rings and uses a queue.",
       "BFS gives shortest paths when every edge costs one step.",
-      "Mark visited on entry, never later.",
+      "Mark visited when you arrive, never later.",
+      "Topological sort takes nodes with in-degree 0 first. If some nodes are never taken, there is a cycle.",
     ],
     exercises: [
       {
-        prompt: "Flood fill: change a connected region of one colour to another starting from a given cell.",
-        hint: "It is the DFS in Number of Islands, but you change to the new colour instead of to water.",
+        prompt:
+          "Flood fill: starting from one cell, change a connected area of one colour into another colour.",
+        hint: "It is the same DFS as Number of Islands, but you change the cell to the new colour instead of to water.",
       },
       {
-        prompt: "Rotting Oranges: in a grid of fresh and rotten oranges, how many minutes until all are rotten?",
-        hint: "Start BFS from all rotten oranges at once, put them in the queue first, and count levels.",
+        prompt:
+          "Rotting Oranges: a grid has fresh and rotten oranges. Rotten ones make their neighbours rotten each minute. How many minutes until all are rotten?",
+        hint: "Start BFS from all rotten oranges at the same time. Put them all in the queue first, then count the levels.",
       },
       {
-        prompt: "Course Schedule: given prerequisite pairs, can all courses be finished?",
-        hint: "It is a directed graph. Repeatedly take nodes with no incoming edges (in-degree 0). If you cannot take them all, there is a cycle.",
+        prompt:
+          "Course Schedule: given pairs of prerequisites, can all courses be finished?",
+        hint: "Use the topological sort from this chapter. If you cannot take every course, there is a cycle.",
       },
     ],
   },
@@ -1302,54 +1649,63 @@ func shortestPath(grid [][]int) int {
     id: "week-6",
     title: "Binary Search, Sorting and Greedy",
     subtitle:
-      "Halving the search space, searching over answers instead of arrays, and making one safe choice at a time.",
+      "Cut the search space in half, search over answers instead of lists, and make one safe choice at a time.",
     minutes: 45,
     outcomes: [
-      "Write a binary search with a loop invariant you can explain",
-      "Find the first position that satisfies a condition",
+      "Write a binary search and explain why the loop is correct",
+      "Find the first position where a condition becomes true",
       "Binary search on the answer using a yes/no check",
-      "Sort then sweep for interval problems, and judge when greedy is safe",
+      "Sort then sweep for interval problems, and judge when a greedy choice is safe",
     ],
     sections: [
       {
         id: "binary-search",
         title: "Binary search",
         blocks: [
-          p("Binary search finds a value in a sorted slice by repeatedly looking at the middle and discarding the half that cannot contain the answer. Each step halves the remaining range, so a million items need about 20 steps, which is O(log n)."),
-          p("Keep two indices, `lo` and `hi`, that bound where the answer might still be. Compute the middle, compare, and move one bound past the middle."),
+          p(
+            "Binary search finds a value in a sorted slice by looking at the middle, then throwing away the half that cannot contain the answer. This is the phone book plan from chapter 0. Each step cuts the range in half, so a million items need only about 20 steps. That is O(log n)."
+          ),
+          p(
+            "Keep two numbers, `lo` and `hi`, that mark where the answer could still be. Find the middle, compare, and move one of the two numbers past the middle."
+          ),
           code(
             `
 func search(nums []int, target int) int {
 	lo, hi := 0, len(nums)-1
 	for lo <= hi {
-		mid := lo + (hi-lo)/2 // avoids overflow in other languages too
+		mid := lo + (hi-lo)/2 // the middle position
 		switch {
 		case nums[mid] == target:
 			return mid
 		case nums[mid] < target:
-			lo = mid + 1
+			lo = mid + 1 // target must be on the right side
 		default:
-			hi = mid - 1
+			hi = mid - 1 // target must be on the left side
 		}
 	}
 	return -1
 }`,
-            "Invariant: if target is in the slice, it is within nums[lo..hi]."
+            "Always true: if the target is in the slice, it is somewhere in nums[lo..hi]."
           ),
           trace(
             "nums = [1, 3, 5, 7, 9], target = 7",
-            ["lo", "hi", "mid", "nums[mid]", "Decision"],
+            ["lo", "hi", "mid", "nums[mid]", "What we do"],
             [
               ["0", "4", "2", "5", "5 < 7, so lo = 3"],
-              ["3", "4", "3", "7", "found at index 3"],
+              ["3", "4", "3", "7", "found at position 3"],
             ]
           ),
-          warn("The usual bugs", "An infinite loop happens when neither bound moves past `mid`. Off-by-one errors happen when you mix the `lo <= hi` style with `hi = mid` updates. Choose one style and keep its invariant in mind."),
+          warn(
+            "The usual bugs",
+            "An endless loop happens when neither number moves past `mid`. Off-by-one mistakes happen when you mix the `lo <= hi` style with `hi = mid` updates. Pick one style and keep to it."
+          ),
           h("Finding a boundary"),
-          p("Often you want the first position where something becomes true, such as the first index with `nums[i] >= target`. With `hi` starting one past the end and the loop `lo < hi`, you never discard a possible answer, and `lo` ends exactly on the boundary."),
+          p(
+            "Often you want the first position where something becomes true, like the first position with `nums[i] >= target`. Start `hi` one past the end and loop while `lo < hi`. This never throws away a possible answer, and `lo` ends exactly on the boundary."
+          ),
           code(
             `
-// lowerBound returns the first index i with nums[i] >= target,
+// lowerBound returns the first position i where nums[i] >= target,
 // or len(nums) if there is none.
 func lowerBound(nums []int, target int) int {
 	lo, hi := 0, len(nums)
@@ -1358,7 +1714,7 @@ func lowerBound(nums []int, target int) int {
 		if nums[mid] < target {
 			lo = mid + 1
 		} else {
-			hi = mid // mid might be the answer, so keep it
+			hi = mid // mid could be the answer, so keep it
 		}
 	}
 	return lo
@@ -1370,8 +1726,12 @@ func lowerBound(nums []int, target int) int {
         id: "search-on-answer",
         title: "Binary search on the answer",
         blocks: [
-          p("Here is the idea that makes binary search powerful. You do not need a sorted array. You need a yes/no question about a candidate answer where the results are monotonic: all the 'no' answers come first, then all the 'yes' answers. Then you can binary search over the candidate answers themselves."),
-          p("Take Koko Eating Bananas: there are piles of bananas, and Koko must finish them all within h hours, eating at a speed of k bananas per hour from one pile at a time. What is the smallest k that works? If speed k works, any faster speed works too, which is exactly the monotonic shape. So we search for the smallest k that passes the check."),
+          p(
+            "Here is the idea that makes binary search powerful. You do not need a sorted list. You need a yes/no question about a possible answer, where the results look like this: first a row of 'no', then a row of 'yes' (or the other way round). When this is true, you can binary search over the possible answers themselves."
+          ),
+          p(
+            "Example: Koko Eating Bananas. There are piles of bananas. Koko must finish all piles within h hours. Each hour she picks one pile and eats k bananas from it. What is the smallest k that works? If speed k works, any faster speed also works. That is exactly the 'no, no, no, yes, yes, yes' shape. So we search for the smallest speed that passes the check."
+          ),
           code(
             `
 func minEatingSpeed(piles []int, h int) int {
@@ -1379,9 +1739,9 @@ func minEatingSpeed(piles []int, h int) int {
 	for lo < hi {
 		mid := lo + (hi-lo)/2
 		if canFinish(piles, mid, h) {
-			hi = mid // mid works, but a smaller speed might too
+			hi = mid // mid works, but a smaller speed might work too
 		} else {
-			lo = mid + 1
+			lo = mid + 1 // too slow, we need to go faster
 		}
 	}
 	return lo
@@ -1390,31 +1750,36 @@ func minEatingSpeed(piles []int, h int) int {
 func canFinish(piles []int, speed, h int) bool {
 	hours := 0
 	for _, p := range piles {
-		hours += (p + speed - 1) / speed // integer ceiling division
+		hours += (p + speed - 1) / speed // round up: a part of a pile still takes a full hour
 	}
 	return hours <= h
 }`,
-            "O(n log m) where m is the largest pile."
+            "O(n log m) where m is the size of the biggest pile."
           ),
           trace(
             "piles = [3, 6, 7, 11], h = 8",
             ["lo", "hi", "mid", "Hours needed", "Result"],
             [
-              ["1", "11", "6", "1+1+2+2 = 6", "ok, hi = 6"],
-              ["1", "6", "3", "1+2+3+4 = 10", "too slow, lo = 4"],
-              ["4", "6", "5", "1+2+2+3 = 8", "ok, hi = 5"],
-              ["4", "5", "4", "1+2+2+3 = 8", "ok, hi = 4"],
-              ["4", "4", "", "", "answer 4"],
+              ["1", "11", "6", "1+1+2+2 = 6", "fine, so hi = 6"],
+              ["1", "6", "3", "1+2+3+4 = 10", "too slow, so lo = 4"],
+              ["4", "6", "5", "1+2+2+3 = 8", "fine, so hi = 5"],
+              ["4", "5", "4", "1+2+2+3 = 8", "fine, so hi = 4"],
+              ["4", "4", "", "", "the answer is 4"],
             ]
           ),
-          idea("Spot it by the wording", "Phrases like 'minimum speed', 'smallest capacity', 'largest possible minimum', or 'earliest day' often mean binary search on the answer. Write the check function first. The search loop is always the same."),
+          idea(
+            "Spot it by the words",
+            "Phrases like 'minimum speed', 'smallest capacity', 'largest possible minimum' or 'earliest day' often mean binary search on the answer. Write the check function first. The search loop is always the same."
+          ),
         ],
       },
       {
         id: "sort-sweep",
         title: "Sort, then sweep",
         blocks: [
-          p("Sorting costs O(n log n) and often turns a tangled problem into a simple left-to-right pass. Interval problems are the standard example. If the intervals are sorted by start, any overlap can only be with the one most recently handled."),
+          p(
+            "Sorting costs O(n log n), but it often turns a messy problem into a simple left-to-right pass. Interval problems are the best example. An interval is a range like [1, 3]. If the intervals are sorted by their start, an overlap can only happen with the interval we handled just before."
+          ),
           code(
             `
 func merge(intervals [][]int) [][]int {
@@ -1422,28 +1787,32 @@ func merge(intervals [][]int) [][]int {
 		return nil
 	}
 	slices.SortFunc(intervals, func(a, b []int) int {
-		return a[0] - b[0]
+		return a[0] - b[0] // sort by start
 	})
 	merged := [][]int{intervals[0]}
 	for _, iv := range intervals[1:] {
 		last := merged[len(merged)-1]
 		if iv[0] <= last[1] {
-			last[1] = max(last[1], iv[1]) // overlap: extend the last interval
+			last[1] = max(last[1], iv[1]) // they overlap: stretch the last interval
 		} else {
-			merged = append(merged, iv)
+			merged = append(merged, iv) // a gap: start a new interval
 		}
 	}
 	return merged
 }`,
-            "O(n log n) time. Note that sorting mutates the caller's slice."
+            "O(n log n) time. Note: sorting changes the caller's slice."
           ),
           trace(
             "[[1, 3], [2, 6], [8, 10]]",
-            ["Interval", "Compare with last merged", "merged"],
+            ["Interval", "Compare with the last merged one", "merged"],
             [
-              ["[1, 3]", "first one", "[[1, 3]]"],
-              ["[2, 6]", "2 <= 3, overlap, end becomes 6", "[[1, 6]]"],
-              ["[8, 10]", "8 > 6, gap, new interval", "[[1, 6], [8, 10]]"],
+              ["[1, 3]", "the first one", "[[1, 3]]"],
+              ["[2, 6]", "2 <= 3, they overlap, the end becomes 6", "[[1, 6]]"],
+              [
+                "[8, 10]",
+                "8 > 6, there is a gap, so a new interval",
+                "[[1, 6], [8, 10]]",
+              ],
             ]
           ),
         ],
@@ -1452,8 +1821,12 @@ func merge(intervals [][]int) [][]int {
         id: "greedy",
         title: "Greedy: one safe choice at a time",
         blocks: [
-          p("A greedy algorithm builds an answer by always making the choice that looks best right now and never looking back. It is fast and simple, but it is only correct when you can argue that the local choice cannot hurt the final result. That argument is called an exchange argument: take any best solution, swap in the greedy choice, and show it is no worse."),
-          p("Example: remove the fewest intervals so that none overlap. Sort by end time. Always keep the interval that ends earliest, because it leaves the most room for the rest. Any other choice for the first interval ends later or at the same time, so swapping it for the earliest-ending one cannot create a new overlap."),
+          p(
+            "A greedy method builds the answer by always taking the choice that looks best right now, and never changing its mind. It is fast and simple. But it is only correct if you can explain why the local choice can never hurt the final answer. The usual way to explain it is an exchange argument: take any best solution, swap in the greedy choice, and show the result is no worse."
+          ),
+          p(
+            "Example: remove as few intervals as possible so that none overlap. Sort by end time. Always keep the interval that ends earliest, because it leaves the most room for the others. Any other first choice ends later or at the same time, so swapping it for the earliest-ending one cannot create a new overlap."
+          ),
           code(
             `
 func eraseOverlapIntervals(intervals [][]int) int {
@@ -1464,40 +1837,46 @@ func eraseOverlapIntervals(intervals [][]int) int {
 		return a[1] - b[1] // sort by end
 	})
 	removed := 0
-	end := intervals[0][1]
+	end := intervals[0][1] // the end of the interval we keep
 	for _, iv := range intervals[1:] {
 		if iv[0] < end {
-			removed++ // overlaps the one we kept: drop it
+			removed++ // it overlaps the one we kept: remove it
 		} else {
-			end = iv[1]
+			end = iv[1] // no overlap: keep it
 		}
 	}
 	return removed
 }`
           ),
-          warn("Greedy is a claim that needs a reason", "Making change with coins 1, 3, 4 for amount 6: greedy takes 4 + 1 + 1 (three coins), but 3 + 3 (two coins) is better. When you cannot justify the local choice, use dynamic programming, which is the next chapter."),
+          warn(
+            "Greedy needs a reason",
+            "Make change for 6 with coins 1, 3 and 4. Greedy takes 4 + 1 + 1, which is three coins. But 3 + 3 is only two coins. When you cannot explain why the local choice is safe, use dynamic programming, which is the next chapter."
+          ),
         ],
       },
     ],
     takeaways: [
-      "Binary search halves the range, and an invariant keeps the loop honest.",
-      "You can binary search any monotonic yes/no check, not just sorted arrays.",
+      "Binary search cuts the range in half, and a clear rule about lo and hi keeps the loop correct.",
+      "You can binary search any yes/no check with a 'no, no, yes, yes' shape, not only sorted lists.",
       "Write the check function first, then the search loop.",
-      "Sort, then sweep, simplifies intervals and many pairing problems.",
-      "Greedy needs an exchange argument. Otherwise reach for dynamic programming.",
+      "Sort first, then sweep. This makes intervals and many pairing problems easy.",
+      "Greedy needs a reason it is safe. If you cannot find one, use dynamic programming.",
     ],
     exercises: [
       {
-        prompt: "Find the first and last position of a target in a sorted slice with repeats.",
+        prompt:
+          "Find the first and last position of a target in a sorted slice that has repeated values.",
         hint: "Use `lowerBound(target)` for the first, and `lowerBound(target+1) - 1` for the last.",
       },
       {
-        prompt: "Split an array into m parts to minimise the largest part sum (Split Array Largest Sum).",
-        hint: "Binary search the largest sum. The check function greedily counts how many parts you need for a given limit.",
+        prompt:
+          "Split an array into m parts so that the biggest part sum is as small as possible (Split Array Largest Sum).",
+        hint: "Binary search the biggest sum. The check function counts how many parts you need for a given limit.",
       },
       {
-        prompt: "Explain in two sentences why sorting intervals by start works for merging but sorting by end works for removing overlaps.",
-        hint: "What question does each algorithm ask about the interval it is looking at?",
+        prompt:
+          "In two sentences, explain why sorting by start works for merging intervals, but sorting by end works for removing overlaps.",
+        hint: "What question does each method ask about the interval it is looking at?",
       },
     ],
   },
@@ -1507,21 +1886,25 @@ func eraseOverlapIntervals(intervals [][]int) int {
     id: "week-7",
     title: "Dynamic Programming: One Dimension",
     subtitle:
-      "Recursion that remembers, and a recipe for defining states and transitions.",
+      "Recursion that remembers its answers, and a simple recipe for solving these problems.",
     minutes: 45,
     outcomes: [
-      "Recognise overlapping subproblems",
-      "Define a dp state in one precise sentence",
-      "Convert memoised recursion into a bottom-up loop",
-      "Reduce memory with rolling variables",
+      "Notice when the same small problem is solved again and again",
+      "Describe a dp state in one clear sentence",
+      "Turn a recursive solution with memory into a simple loop",
+      "Save memory by keeping only the last few values",
     ],
     sections: [
       {
         id: "overlap",
-        title: "Why plain recursion is wasteful",
+        title: "Why plain recursion wastes work",
         blocks: [
-          p("The Fibonacci numbers are defined by fib(n) = fib(n-1) + fib(n-2). Writing that directly as recursion is correct, but look at how much work it repeats: fib(5) calls fib(4) and fib(3), and fib(4) calls fib(3) again. The number of calls roughly doubles with each step, which is O(2ⁿ)."),
-          p("The problem is that the same subproblem is solved over and over. Dynamic programming (DP) fixes this by solving each distinct subproblem once and storing the answer. The first way to do it is memoisation: keep ordinary recursion, but check a map before computing."),
+          p(
+            "The Fibonacci numbers follow one rule: fib(n) = fib(n-1) + fib(n-2). You can write this directly as recursion, and it gives the right answer. But look at how much work it repeats. fib(5) calls fib(4) and fib(3). Then fib(4) calls fib(3) again. The same question is answered many times, and the number of calls roughly doubles with each step. That is O(2ⁿ), which is terrible."
+          ),
+          p(
+            "Dynamic programming (DP) fixes this with one simple idea: solve each small problem only once, and write the answer down. The first way to do this is called memoisation. You keep your recursion, but before computing anything, you check a map of answers you already know."
+          ),
           code(
             `
 func fib(n int, memo map[int]int) int {
@@ -1529,33 +1912,40 @@ func fib(n int, memo map[int]int) int {
 		return n
 	}
 	if v, ok := memo[n]; ok {
-		return v
+		return v // we already solved this one
 	}
 	memo[n] = fib(n-1, memo) + fib(n-2, memo)
 	return memo[n]
 }`,
-            "O(n) time: each value of n is computed once."
+            "O(n) time: each value of n is computed only once."
           ),
-          idea("DP is for problems with two properties", "Overlapping subproblems (the same smaller question appears many times) and optimal substructure (the answer to the big question is built from answers to smaller ones). If a problem lacks the first property, plain recursion is already fine."),
+          idea(
+            "DP fits problems with two features",
+            "Feature 1, overlapping subproblems: the same small question appears many times. Feature 2, optimal substructure: the answer to the big question is built from answers to smaller questions. If the first feature is missing, plain recursion is already fine."
+          ),
         ],
       },
       {
         id: "recipe",
         title: "The recipe",
         blocks: [
-          p("The second way is tabulation: fill a table from the smallest cases upward with a loop, so no recursion is needed. Both are the same idea. Use this recipe for either."),
+          p(
+            "The second way is called tabulation. You fill a table from the smallest case upward with a simple loop, so there is no recursion. Both ways are the same idea. Use this five-step recipe for either one."
+          ),
           olist([
-            "State: finish the sentence 'dp[i] means ...' precisely. This is the hardest and most important step.",
-            "Base cases: the smallest values of i whose answers you know without thinking.",
-            "Transition: how dp[i] is built from smaller states, the heart of the solution.",
-            "Order: fill the table so every state you need is already computed.",
-            "Answer: which cell is the final answer, usually dp[n].",
+            "State: finish the sentence 'dp[i] means ...' in plain words. This is the hardest and most important step.",
+            "Base cases: the smallest values of i, where you know the answer without thinking.",
+            "Transition: how to build dp[i] from smaller values. This is the heart of the solution.",
+            "Order: fill the table so that every value you need is already filled in.",
+            "Answer: which cell holds the final answer, usually dp[n].",
           ]),
-          p("Try it on Climbing Stairs. You can climb 1 or 2 steps at a time. How many different ways can you reach step n?"),
+          p(
+            "Let us try it on Climbing Stairs. You can climb 1 or 2 steps at a time. In how many different ways can you reach step n?"
+          ),
           list([
             "State: dp[i] is the number of ways to reach step i.",
-            "Base cases: dp[0] = 1 (one way to stand still), dp[1] = 1.",
-            "Transition: the last move was either 1 step from i-1 or 2 steps from i-2, so dp[i] = dp[i-1] + dp[i-2].",
+            "Base cases: dp[0] = 1 (one way to stay at the bottom: do nothing), dp[1] = 1.",
+            "Transition: your last move was either 1 step from i-1, or 2 steps from i-2. So dp[i] = dp[i-1] + dp[i-2].",
             "Order: left to right. Answer: dp[n].",
           ]),
           code(
@@ -1578,7 +1968,9 @@ func climbStairs(n int) int {
             ["i", "0", "1", "2", "3", "4", "5"],
             [["dp[i]", "1", "1", "2", "3", "5", "8"]]
           ),
-          p("Since dp[i] only needs the previous two values, you do not need the whole table. Keep two variables and roll them forward. This reduces space to O(1)."),
+          p(
+            "Notice that dp[i] only needs the last two values. So we do not need the whole table. We can keep just two variables and move them forward. This lowers the memory to O(1)."
+          ),
           code(
             `
 func climbStairs(n int) int {
@@ -1588,7 +1980,7 @@ func climbStairs(n int) int {
 	}
 	return prev1
 }`,
-            "Tuple assignment evaluates the right side first, so both values use the old numbers."
+            "In Go, the right side is worked out first, so both new values use the old numbers."
           ),
         ],
       },
@@ -1596,15 +1988,17 @@ func climbStairs(n int) int {
         id: "take-or-skip",
         title: "Take or skip: House Robber",
         blocks: [
-          p("You walk along a street of houses with money, and you cannot rob two adjacent houses. What is the most you can take? At each house you have a choice. Skip it, and keep the best you had up to the previous house. Or take it, add its money, and combine with the best up to two houses back."),
+          p(
+            "A thief walks along a street of houses. Each house has some money. He cannot rob two houses that are next to each other. What is the most money he can take? At each house he has a choice. Skip it: keep the best total from up to the previous house. Or take it: add its money to the best total from up to two houses back."
+          ),
           list([
-            "State: dp[i] is the best total using the first i houses.",
+            "State: dp[i] is the best total using only the first i houses.",
             "Transition: dp[i] = max(dp[i-1], dp[i-2] + nums[i-1]).",
           ]),
           code(
             `
 func rob(nums []int) int {
-	prev2, prev1 := 0, 0 // best up to two houses ago, and one house ago
+	prev2, prev1 := 0, 0 // best total two houses ago, and one house ago
 	for _, n := range nums {
 		prev2, prev1 = prev1, max(prev1, prev2+n)
 	}
@@ -1614,7 +2008,7 @@ func rob(nums []int) int {
           ),
           trace(
             "nums = [2, 7, 9, 3]",
-            ["House", "Skip (prev1)", "Take (prev2 + n)", "New best"],
+            ["House money", "Skip (prev1)", "Take (prev2 + money)", "New best"],
             [
               ["2", "0", "0 + 2 = 2", "2"],
               ["7", "2", "0 + 7 = 7", "7"],
@@ -1626,20 +2020,22 @@ func rob(nums []int) int {
       },
       {
         id: "coin-change",
-        title: "Unbounded choices: Coin Change",
+        title: "Many choices: Coin Change",
         blocks: [
-          p("Given coin values and an amount, find the fewest coins that make the amount, or -1 if impossible. We saw that greedy can fail here, so we use DP."),
+          p(
+            "You have coins of some values and an amount of money. Find the smallest number of coins that make exactly that amount, or return -1 if it is impossible. We saw that greedy can fail here, so we use DP."
+          ),
           list([
-            "State: dp[a] is the fewest coins needed to make amount a.",
-            "Base case: dp[0] = 0. Every other cell starts as 'impossible', a big number such as amount + 1.",
-            "Transition: for each coin c that is at most a, dp[a] = min(dp[a], dp[a-c] + 1).",
+            "State: dp[a] is the fewest coins needed to make the amount a.",
+            "Base case: dp[0] = 0 (zero coins make zero money). Every other cell starts as 'impossible', which we write as a big number such as amount + 1.",
+            "Transition: for each coin c that is not bigger than a, dp[a] = min(dp[a], dp[a-c] + 1).",
           ]),
           code(
             `
 func coinChange(coins []int, amount int) int {
 	dp := make([]int, amount+1)
 	for a := 1; a <= amount; a++ {
-		dp[a] = amount + 1 // larger than any real answer
+		dp[a] = amount + 1 // bigger than any real answer, so it means impossible
 		for _, c := range coins {
 			if c <= a {
 				dp[a] = min(dp[a], dp[a-c]+1)
@@ -1658,30 +2054,37 @@ func coinChange(coins []int, amount int) int {
             ["a", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11"],
             [["dp[a]", "1", "1", "2", "2", "1", "2", "2", "3", "3", "2", "3"]]
           ),
-          p("For example dp[11] = 3 because 11 = 5 + 5 + 1. Trust the table: each cell only used cells to its left, which were already filled."),
-          warn("A vague state gives a wrong transition", "If you cannot say exactly what dp[i] means, stop and rewrite the sentence. Most DP bugs are not coding errors, they are state definitions that do not match the transition."),
+          p(
+            "For example, dp[11] = 3 because 11 = 5 + 5 + 1. You can trust the table: every cell only uses cells to its left, and those were already filled in."
+          ),
+          warn(
+            "A vague state leads to a wrong transition",
+            "If you cannot say exactly what dp[i] means, stop and rewrite the sentence. Most DP bugs are not typing mistakes. They happen because the state sentence and the transition do not match."
+          ),
         ],
       },
     ],
     takeaways: [
-      "DP is recursion plus remembering, for problems where the same subproblems repeat.",
-      "Always write: dp[i] means ..., base cases, transition, order, answer.",
+      "DP is recursion plus a memory, for problems where the same small questions repeat.",
+      "Always write: 'dp[i] means ...', base cases, transition, order, answer.",
       "Memoisation (top-down) and tabulation (bottom-up) are the same idea.",
-      "If dp[i] only needs a few previous cells, roll variables to save space.",
-      "Greedy can fail where DP succeeds. Coin Change is the standard example.",
+      "If dp[i] needs only a few earlier cells, keep just those variables and save memory.",
+      "Greedy can fail where DP works. Coin Change is the standard example.",
     ],
     exercises: [
       {
-        prompt: "Min Cost Climbing Stairs: each step has a cost and you may start at step 0 or 1. Define dp[i] and write the transition.",
-        hint: "dp[i] is the minimum cost to stand on step i. You arrived from i-1 or i-2.",
+        prompt:
+          "Min Cost Climbing Stairs: each step has a cost, and you may start on step 0 or step 1. Write what dp[i] means and the transition.",
+        hint: "dp[i] is the lowest cost to stand on step i. You came from step i-1 or step i-2.",
       },
       {
-        prompt: "Word Break: can a string be split into dictionary words?",
-        hint: "dp[i] is true if the first i characters can be split. Try every j < i where dp[j] is true and s[j:i] is a word.",
+        prompt: "Word Break: can a string be cut into words from a dictionary?",
+        hint: "dp[i] is true if the first i letters can be cut into words. Try every j < i where dp[j] is true and s[j:i] is a word.",
       },
       {
-        prompt: "Convert the memoised `fib` into a bottom-up loop with two variables. Which step reduced the memory?",
-        hint: "What did fib(n) depend on? Only the last two results, so older ones can be thrown away.",
+        prompt:
+          "Turn the memoised `fib` into a bottom-up loop with two variables. Which step reduced the memory?",
+        hint: "What does fib(n) depend on? Only the last two results, so older ones can be forgotten.",
       },
     ],
   },
@@ -1690,29 +2093,32 @@ func coinChange(coins []int, amount int) int {
   "week-8": {
     id: "week-8",
     title: "Dynamic Programming: Two Dimensions",
-    subtitle:
-      "Tables with two indices: grids, subsequences, and comparing two strings.",
+    subtitle: "Tables with two indices: grids, and comparing two strings.",
     minutes: 45,
     outcomes: [
-      "Define a state with two indices and fill the table in dependency order",
-      "Solve grid path counting",
+      "Describe a state with two numbers and fill the table in the right order",
+      "Count paths in a grid",
       "Solve Longest Common Subsequence and Longest Increasing Subsequence",
       "Debug a DP by printing a small table",
     ],
     sections: [
       {
         id: "two-indices",
-        title: "When one index is not enough",
+        title: "When one number is not enough",
         blocks: [
-          p("In the last chapter, the state was a single number: a step, a house, an amount. Some problems need two numbers to describe a subproblem. A position in a grid has a row and a column. Comparing two strings needs how far you are into each. The recipe is unchanged: define the state, base cases, transition, order and answer. The table simply has two dimensions."),
-          p("In Go, a 2D table is a slice of slices, and each row must be allocated."),
+          p(
+            "In the last chapter the state was one number: a step, a house or an amount. Some problems need two numbers to describe a small version of the problem. A place in a grid needs a row and a column. Comparing two strings needs to know how far you are in each string. The recipe stays the same: state, base cases, transition, order, answer. The table just has two dimensions, like a spreadsheet."
+          ),
+          p(
+            "In Go, a 2D table is a slice of slices, and you must create each row."
+          ),
           code(
             `
 dp := make([][]int, m+1)
 for i := range dp {
 	dp[i] = make([]int, n+1)
 }`,
-            "m+1 rows and n+1 columns, leaving room for the 'empty' base case at index 0."
+            "m+1 rows and n+1 columns, so there is room for the 'empty' base case at position 0."
           ),
         ],
       },
@@ -1720,11 +2126,13 @@ for i := range dp {
         id: "grid-paths",
         title: "Grid paths",
         blocks: [
-          p("A robot starts at the top-left of an m by n grid and may only move right or down. How many different paths reach the bottom-right?"),
+          p(
+            "A robot starts at the top-left corner of a grid with m rows and n columns. It can only move right or down. How many different paths lead to the bottom-right corner?"
+          ),
           list([
-            "State: dp[i][j] is the number of ways to reach cell (i, j).",
-            "Base cases: the first row and first column have exactly one way each (straight along the edge).",
-            "Transition: you arrived from above or from the left, so dp[i][j] = dp[i-1][j] + dp[i][j-1].",
+            "State: dp[i][j] is the number of ways to reach the cell in row i, column j.",
+            "Base cases: every cell in the first row and the first column has exactly one way (straight along the edge).",
+            "Transition: you came either from above or from the left, so dp[i][j] = dp[i-1][j] + dp[i][j-1].",
             "Order: row by row, left to right. Answer: dp[m-1][n-1].",
           ]),
           code(
@@ -1735,7 +2143,7 @@ func uniquePaths(m, n int) int {
 		dp[i] = make([]int, n)
 		for j := range dp[i] {
 			if i == 0 || j == 0 {
-				dp[i][j] = 1
+				dp[i][j] = 1 // the edge: only one way
 			} else {
 				dp[i][j] = dp[i-1][j] + dp[i][j-1]
 			}
@@ -1754,19 +2162,23 @@ func uniquePaths(m, n int) int {
               ["row 2", "1", "3", "6", "10"],
             ]
           ),
-          p("There are 10 paths. Each cell is the sum of the cell above and the cell to its left, so the table fills itself once the edges are set."),
+          p(
+            "There are 10 paths. Each cell is the cell above plus the cell to its left. Once the edges are set, the table fills itself."
+          ),
         ],
       },
       {
         id: "lcs",
         title: "Comparing two strings: LCS",
         blocks: [
-          p("A subsequence keeps the original order but may skip characters, unlike a substring which must be contiguous. The Longest Common Subsequence (LCS) of two strings is the longest sequence that appears in both, in order. For 'abcde' and 'ace' it is 'ace', length 3."),
+          p(
+            "A subsequence keeps the letters in their original order but may skip some letters. A substring is different: its letters must touch each other. The Longest Common Subsequence (LCS) of two strings is the longest sequence of letters that appears in both, in order. For 'abcde' and 'ace', the answer is 'ace', which has length 3."
+          ),
           list([
-            "State: dp[i][j] is the LCS length of the first i characters of a and the first j characters of b.",
-            "Base cases: dp[0][j] and dp[i][0] are 0, because an empty string has nothing in common.",
-            "Transition if the current characters a[i-1] and b[j-1] are equal: they extend the best answer without both of them, dp[i][j] = dp[i-1][j-1] + 1.",
-            "Transition otherwise: drop a character from one side and keep the better result, dp[i][j] = max(dp[i-1][j], dp[i][j-1]).",
+            "State: dp[i][j] is the LCS length of the first i letters of a and the first j letters of b.",
+            "Base cases: dp[0][j] and dp[i][0] are 0, because an empty string has nothing in common with anything.",
+            "If the current letters a[i-1] and b[j-1] are equal: they extend the best answer of the shorter strings, so dp[i][j] = dp[i-1][j-1] + 1.",
+            "If they are different: drop a letter from one side and keep the better result, so dp[i][j] = max(dp[i-1][j], dp[i][j-1]).",
           ]),
           code(
             `
@@ -1787,13 +2199,13 @@ func longestCommonSubsequence(a, b string) int {
 	}
 	return dp[m][n]
 }`,
-            "O(m × n) time and space. Index i-1 is used because dp row i is about the first i characters."
+            "O(m × n) time and space. We use a[i-1] because row i is about the first i letters, so the i-th letter sits at position i-1."
           ),
           trace(
-            "a = \"abcde\", b = \"ace\"",
-            ["", "\"\"", "a", "c", "e"],
+            'a = "abcde", b = "ace"',
+            ["", '""', "a", "c", "e"],
             [
-              ["\"\"", "0", "0", "0", "0"],
+              ['""', "0", "0", "0", "0"],
               ["a", "0", "1", "1", "1"],
               ["b", "0", "1", "1", "1"],
               ["c", "0", "1", "2", "2"],
@@ -1801,19 +2213,24 @@ func longestCommonSubsequence(a, b string) int {
               ["e", "0", "1", "2", "3"],
             ]
           ),
-          tip("Print the table when stuck", "For a small example, print the dp table and compare it with one you work out by hand. A wrong base case or wrong loop order jumps out immediately."),
+          tip(
+            "Print the table when you are stuck",
+            "For a small example, print the dp table and compare it with the table you made by hand. A wrong base case or a wrong loop order shows up right away."
+          ),
         ],
       },
       {
         id: "lis",
         title: "Longest Increasing Subsequence",
         blocks: [
-          p("Find the length of the longest strictly increasing subsequence of a slice. This one only needs a one-dimensional table, but it belongs here because it uses the same 'compare with everything earlier' structure."),
+          p(
+            "Find the length of the longest subsequence whose numbers go strictly up. This one only needs a one-dimensional table, but we put it here because it uses the same idea of comparing with everything that came before."
+          ),
           list([
             "State: dp[i] is the length of the longest increasing subsequence that ends at nums[i].",
-            "Base: every element alone is a subsequence of length 1.",
-            "Transition: for every earlier j with nums[j] < nums[i], we can extend it, so dp[i] = max(dp[i], dp[j] + 1).",
-            "Answer: the maximum over all dp[i], because the best subsequence can end anywhere.",
+            "Base: every number alone is a subsequence of length 1.",
+            "Transition: for every earlier position j with nums[j] < nums[i], we can extend it, so dp[i] = max(dp[i], dp[j] + 1).",
+            "Answer: the biggest value in the whole table, because the best subsequence can end anywhere.",
           ]),
           code(
             `
@@ -1831,15 +2248,15 @@ func lengthOfLIS(nums []int) int {
 	}
 	return best
 }`,
-            "O(n²) time, O(n) space. A binary search technique reaches O(n log n)."
+            "O(n²) time, O(n) space. A binary search trick can make it O(n log n)."
           ),
           trace(
             "nums = [10, 9, 2, 5, 3, 7, 101, 18]",
             ["i", "nums[i]", "dp[i]", "Why"],
             [
               ["0", "10", "1", "alone"],
-              ["1", "9", "1", "nothing smaller before it"],
-              ["2", "2", "1", "nothing smaller before it"],
+              ["1", "9", "1", "no smaller number before it"],
+              ["2", "2", "1", "no smaller number before it"],
               ["3", "5", "2", "extends 2"],
               ["4", "3", "2", "extends 2"],
               ["5", "7", "3", "extends 5 (or 3)"],
@@ -1847,29 +2264,37 @@ func lengthOfLIS(nums []int) int {
               ["7", "18", "4", "extends 7"],
             ]
           ),
-          p("The answer is 4, for example [2, 5, 7, 101]. Notice that the answer is the largest value in the table, not the last one."),
-          warn("Subsequence is not substring", "A substring must be contiguous. A subsequence may skip elements. Mixing them up changes the whole problem and its transition."),
+          p(
+            "The answer is 4, for example [2, 5, 7, 101]. Notice that the answer is the biggest value in the table, not the last value."
+          ),
+          warn(
+            "Subsequence is not substring",
+            "A substring must be made of letters that touch each other. A subsequence may skip letters. If you mix them up, the whole problem and its transition change."
+          ),
         ],
       },
     ],
     takeaways: [
-      "A 2D state is two indices describing a smaller version of the problem.",
-      "Allocate a table with an extra row and column for the empty base case.",
-      "Fill the table in an order where the cells you need are already done.",
-      "LCS: equal characters extend the diagonal, otherwise take the better of up or left.",
+      "A 2D state is two numbers that describe a smaller version of the problem.",
+      "Make the table one row and one column bigger, to hold the 'empty' base case.",
+      "Fill the table in an order where the cells you need are already filled.",
+      "LCS: equal letters extend the diagonal. Different letters take the better of up or left.",
       "Print a small table to debug.",
     ],
     exercises: [
       {
-        prompt: "Unique Paths II: some cells are blocked. How does the transition change?",
+        prompt:
+          "Unique Paths II: some cells are blocked. How does the transition change?",
         hint: "A blocked cell has 0 ways. Be careful with the first row and column after a block.",
       },
       {
-        prompt: "Edit Distance: the minimum insert, delete and replace operations to turn one word into another.",
-        hint: "dp[i][j] is the cost for the first i and j characters. When characters differ, take 1 + the best of the three neighbours.",
+        prompt:
+          "Edit Distance: the fewest insert, delete and replace actions to turn one word into another.",
+        hint: "dp[i][j] is the cost for the first i letters and first j letters. When the letters differ, take 1 + the best of the three neighbours.",
       },
       {
-        prompt: "In LCS, why does the answer live at dp[m][n] but in LIS at the maximum of the table?",
+        prompt:
+          "Why is the LCS answer at dp[m][n], but the LIS answer is the biggest value in the table?",
         hint: "What does each dp cell promise about where the subsequence ends?",
       },
     ],
@@ -1880,46 +2305,103 @@ func lengthOfLIS(nums []int) int {
     id: "week-9",
     title: "Revision and Pattern Recognition",
     subtitle:
-      "Turn nine chapters of techniques into reflexes you can use on a problem you have never seen.",
+      "Turn what you learned into habits, so you can solve a problem you have never seen before.",
     minutes: 30,
     outcomes: [
-      "Map the wording of a problem to the pattern most likely to solve it",
+      "Match the words of a problem to the pattern that is most likely to solve it",
       "Run a timed practice session and learn from it",
-      "Keep a mistake log that actually improves you",
+      "Keep a mistake log that really helps you improve",
       "Know what to learn next",
     ],
     sections: [
       {
         id: "recall",
-        title: "Recognition versus recall",
+        title: "Recognising versus remembering",
         blocks: [
-          p("Reading a solution and nodding along feels like learning, but it is only recognition. The skill you need in an interview or in real work is recall: starting from a blank page with a new problem and building the solution yourself. Revision week is about practising recall."),
-          p("The rule is simple. Close your notes, pick a problem you solved before, and re-solve it from scratch while explaining your reasoning aloud. If you are stuck, do not copy code. Go back to the chapter, find the idea you forgot, and try again."),
+          p(
+            "When you read a solution and think 'yes, that makes sense', it feels like learning. But that is only recognising. In an interview or at work, you need to recall: start with an empty screen and a new problem, and build the solution yourself. This week is about practising recall."
+          ),
+          p(
+            "The rule is simple. Close your notes. Pick a problem you solved before. Solve it again from nothing while explaining your thinking out loud. If you get stuck, do not copy the code. Go back to the chapter, find the idea you forgot, and try again."
+          ),
         ],
       },
       {
         id: "patterns",
         title: "Which pattern is it?",
         blocks: [
-          p("Most problems give away their pattern in how they are worded. Use this table as a first guess, then verify with a small example."),
+          p(
+            "Most problems hint at their pattern through the words they use. Use this table as a first guess, then check it with a small example."
+          ),
           trace(
-            "Problem signals and patterns",
-            ["If you see", "Think", "Go tools"],
+            "Problem words and the patterns they suggest",
+            ["If you see", "Think of", "Go tools"],
             [
-              ["Sorted array, find a pair, compare both ends", "Two pointers", "l, r indices"],
-              ["Longest or shortest subarray/substring with a condition", "Sliding window", "left, right, map for counts"],
-              ["Have I seen this? How many times?", "Hash set or map", "map, struct{}"],
-              ["Matching nested things, undo, most recent unfinished", "Stack", "slice with append"],
-              ["Level by level, fewest steps, nearest", "BFS", "slice queue with head index"],
-              ["Explore every region, count components, all paths", "DFS", "recursion, visited marker"],
-              ["Top k, k-th largest, repeatedly the best item", "Heap", "container/heap"],
-              ["Sorted or monotonic yes/no, minimum that works", "Binary search", "lo, hi, mid, check function"],
-              ["Overlapping ranges, scheduling", "Sort then sweep, greedy", "slices.SortFunc"],
-              ["Count ways, min cost, best value over choices", "Dynamic programming", "dp slice, rolling variables"],
-              ["Linked list, cycles, middle", "Dummy node, slow and fast pointers", "ListNode"],
+              [
+                "Sorted array, find a pair, compare both ends",
+                "Two pointers",
+                "l and r positions",
+              ],
+              [
+                "Longest or shortest piece with a condition",
+                "Sliding window",
+                "left, right, a map for counts",
+              ],
+              [
+                "Have I seen this? How many times?",
+                "Hash set or map",
+                "map, struct{}",
+              ],
+              [
+                "Matching nested things, undo, the most recent unfinished thing",
+                "Stack",
+                "slice with append",
+              ],
+              [
+                "Level by level, fewest steps, nearest",
+                "BFS",
+                "slice queue with a head number",
+              ],
+              [
+                "Explore every region, count groups, all paths",
+                "DFS",
+                "recursion, a visited mark",
+              ],
+              [
+                "Top k, k-th biggest, always the best item next",
+                "Heap",
+                "container/heap",
+              ],
+              [
+                "A yes/no check that flips once, smallest value that works",
+                "Binary search",
+                "lo, hi, mid, a check function",
+              ],
+              [
+                "Overlapping ranges, scheduling",
+                "Sort then sweep, greedy",
+                "slices.SortFunc",
+              ],
+              [
+                "Count ways, lowest cost, best value over many choices",
+                "Dynamic programming",
+                "a dp slice, a few variables",
+              ],
+              [
+                "Linked list, loops, the middle",
+                "Dummy node, slow and fast pointers",
+                "ListNode",
+              ],
+              [
+                "Tasks that must happen in order",
+                "Topological sort",
+                "in-degree counts, a queue",
+              ],
             ]
           ),
-          p("If two patterns seem possible, compare their costs using the constraints from chapter 0. The pattern that fits within the target complexity is the one to try first."),
+          p(
+            "If two patterns both seem possible, compare their costs with the input limit from chapter 0. Try first the pattern that is fast enough."
+          ),
         ],
       },
       {
@@ -1927,60 +2409,75 @@ func lengthOfLIS(nums []int) int {
         title: "A 25-minute practice loop",
         blocks: [
           olist([
-            "Minutes 0 to 5: restate the problem, write one example, name the likely pattern and its complexity.",
+            "Minutes 0 to 5: say the problem in your own words, write one example, and name the pattern you think fits, with its cost.",
             "Minutes 5 to 20: write the Go solution and a small table-driven test.",
-            "Minutes 20 to 25: test the edge cases, explain the solution aloud, and write the final complexity.",
+            "Minutes 20 to 25: test the tricky cases, explain the solution out loud, and say the final cost.",
           ]),
-          p("If time runs out, that is useful information, not failure. Look at the solution, then immediately close it and write the solution again from memory. Schedule the same problem again after 3 days and after 7 days."),
-          tip("Hints are data", "Whenever you need a hint, write down which idea it was. After a few weeks that list tells you exactly which pattern to review."),
+          p(
+            "If time runs out, that is useful information, not failure. Read the solution, then close it right away and write it again from memory. Try the same problem again after 3 days and after 7 days."
+          ),
+          tip(
+            "Hints are data",
+            "Every time you need a hint, write down which idea it was. After a few weeks, that list shows you exactly which pattern to study again."
+          ),
         ],
       },
       {
         id: "mistake-log",
         title: "Keep a mistake log",
         blocks: [
-          p("After every problem, write three lines. They take two minutes and are the most valuable part of your practice."),
+          p(
+            "After every problem, write three lines. It takes two minutes, and it is the most useful part of your practice."
+          ),
           code(
             `
 Problem: 560 Subarray Sum Equals K
 Pattern: prefix sum + hash map, O(n) time, O(n) space
-Mistake: forgot to seed the map with {0: 1}, so subarrays starting at index 0 were missed`,
-            "One entry. Keep them in a single file in your repo."
+Mistake: forgot to start the map with {0: 1}, so groups starting at position 0 were missed`,
+            "One entry. Keep all entries in one file."
           ),
-          p("Once a week, reread the log. You will notice that your mistakes repeat: off-by-one in binary search, forgetting nil checks, marking visited too late. Naming a mistake pattern is how you stop making it."),
+          p(
+            "Once a week, read the log again. You will see that your mistakes repeat: off-by-one in binary search, forgetting nil checks, marking visited too late. When you give a mistake a name, you can stop making it."
+          ),
         ],
       },
       {
         id: "next",
         title: "Where to go next",
         blocks: [
-          p("You now know the core of most coding interviews. These topics build directly on what you learned."),
+          p(
+            "You now know the core of most coding interviews. These topics build directly on what you learned."
+          ),
           list([
-            "Backtracking: DFS that builds choices one at a time and undoes them. Subsets, permutations, N-Queens.",
-            "Tries: a tree of characters for fast prefix lookups, used in autocomplete.",
-            "Union-Find: tracks which nodes are connected as edges arrive, great for components and cycle detection.",
-            "Dijkstra's algorithm: shortest paths when edges have weights, built with a heap.",
+            "Backtracking: DFS that builds an answer one choice at a time, and undoes a choice when it fails. Examples: subsets, permutations, N-Queens.",
+            "Tries: a tree of letters for fast prefix search, used in autocomplete.",
+            "Union-Find: keeps track of which nodes are connected as edges arrive. Great for groups and cycles.",
+            "Dijkstra's algorithm: shortest paths when edges have different weights. It uses a heap.",
             "Bit manipulation: tricks with XOR, shifts and masks.",
-            "Monotonic stack and deque: next greater element, sliding window maximum.",
+            "Monotonic stack and deque: next bigger element, biggest value in a sliding window.",
           ]),
-          p("Learn each the same way you learned these: read the idea, trace a small example by hand, write it in Go with tests, and solve three problems."),
+          p(
+            "Learn each one the way you learned these: read the idea, trace a small example by hand, write it in Go with tests, and solve three problems."
+          ),
         ],
       },
     ],
     takeaways: [
-      "Recall is the skill. Recognition only feels like it.",
-      "Problem wording points at patterns. Verify with the constraints.",
-      "Use a timed loop and revisit after 3 and 7 days.",
-      "Hints and mistakes are data. Log them and reread weekly.",
+      "Recall is the real skill. Recognising only feels like learning.",
+      "The words of a problem point to a pattern. Check it with the input limit.",
+      "Use a timed loop and try the problem again after 3 and 7 days.",
+      "Hints and mistakes are data. Write them down and read them weekly.",
     ],
     exercises: [
       {
-        prompt: "Pick five problems from earlier weeks. For each, write the pattern, complexity and a 'signal' phrase before opening the editor.",
-        hint: "Use the signal table. If you cannot name the pattern in two minutes, reread that chapter's first section.",
+        prompt:
+          "Pick five problems from earlier weeks. For each one, write the pattern, the cost, and a 'signal' phrase from the problem, before you open the editor.",
+        hint: "Use the signal table. If you cannot name the pattern in two minutes, read the first section of that chapter again.",
       },
       {
-        prompt: "Do one 25-minute mock with a problem you have never seen, and write your mistake log entry.",
-        hint: "Pick a problem labelled Medium from a pattern you feel only 70 percent sure about.",
+        prompt:
+          "Do one 25-minute practice with a problem you have never seen, and write a mistake log entry.",
+        hint: "Pick a Medium problem from a pattern where you feel only 70 percent sure.",
       },
     ],
   },
